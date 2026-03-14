@@ -1,0 +1,148 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Inter", sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  padding: 24px;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at top left, rgba(108, 99, 255, 0.18), transparent 30%),
+    linear-gradient(160deg, #eff6ff 0%, #ffffff 55%, #eefbff 100%);
+}
+
+.invite-shell {
+  width: min(100%, 680px);
+}
+
+.invite-card {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 28px;
+  padding: 36px;
+  box-shadow: 0 28px 70px rgba(46, 47, 66, 0.1);
+  border: 1px solid rgba(108, 99, 255, 0.08);
+}
+
+.eyebrow {
+  margin-bottom: 10px;
+  color: #6c63ff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin-bottom: 12px;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  color: #2e2f42;
+}
+
+.supporting-text {
+  margin-bottom: 24px;
+  color: #6b6f85;
+  line-height: 1.6;
+}
+
+.device-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.device-summary > div,
+.steps-card {
+  padding: 18px;
+  border-radius: 18px;
+  background: #f8f9ff;
+  border: 1px solid rgba(108, 99, 255, 0.1);
+}
+
+.summary-label {
+  display: block;
+  margin-bottom: 8px;
+  color: #7a7f95;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.device-summary p {
+  color: #2e2f42;
+  font-weight: 600;
+}
+
+.steps-card {
+  margin-bottom: 24px;
+}
+
+.steps-card h2 {
+  font-size: 18px;
+  margin-bottom: 10px;
+  color: #2e2f42;
+}
+
+.steps-card ol {
+  margin-left: 20px;
+  color: #4d5369;
+  line-height: 1.7;
+}
+
+.invite-message {
+  min-height: 22px;
+  margin-bottom: 18px;
+  color: #e54878;
+  font-weight: 600;
+}
+
+.invite-message.success {
+  color: #21c87a;
+}
+
+.primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 20px;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #6c63ff, #6ec6ff);
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary-button:disabled {
+  cursor: wait;
+  opacity: 0.75;
+}
+
+.back-link {
+  display: inline-block;
+  margin-top: 18px;
+  color: #6c63ff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.hidden {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .invite-card {
+    padding: 24px;
+  }
+
+  .device-summary {
+    grid-template-columns: 1fr;
+  }
+}

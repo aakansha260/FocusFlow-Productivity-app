@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connect Device - Focus Flow</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600&family=Pacifico&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+:root {
+  --bg-main: #EEF1F9;
+  --sidebar-bg: #F7FAFF;
+  --primary: #6C63FF;
+  --sky-blue: #6EC6FF;
+  --green: #21C87A;
+  --text-dark: #2E2F42;
+  --text-light: #6B6F85;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Inter', sans-serif;
+}
+
+body {
+  display: flex;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #D4F1FF, #ffffff);
+}
+
+.sidebar {
+  width: 240px;
+  min-height: 100vh;
+  padding: 40px 16px;
+  background: var(--sidebar-bg);
+  border-right: 1px solid rgba(110,198,255,0.15);
+}
+
+.logo {
+  font-family: 'Pacifico', cursive;
+  font-size: 30px;
+  margin-bottom: 50px;
+  background: linear-gradient(90deg, var(--primary), var(--sky-blue));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.nav-item {
+  padding: 14px 22px;
+  margin: 6px 0;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text-light);
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.nav-item svg {
+  width: 15px;
+  height: 15px;
+  stroke: var(--text-light);
+  transition: 0.25s ease;
+}
+
+.nav-item:hover {
+  background: rgba(110,198,255,0.12);
+  color: var(--sky-blue);
+}
+
+.nav-item:hover svg {
+  stroke: var(--sky-blue);
+}
+
+.nav-item.active {
+  background: rgba(110,198,255,0.18);
+  color: var(--sky-blue);
+  font-weight: 600;
+}
+
+.nav-item.active svg {
+  stroke: var(--sky-blue);
+}
+
+.main {
+  flex: 1;
+  padding: 80px 60px;
+  display: flex;
+  justify-content: center;
+}
+
+.card {
+  width: 600px;
+  min-height: 550px;
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 30px 70px rgba(0,0,0,0.06);
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 220px;
+  background: linear-gradient(
+    180deg,
+    rgba(110,198,255,0.45),
+    rgba(110,198,255,0.30),
+    rgba(110,198,255,0.15),
+    transparent
+  );
+}
+
+.card-body {
+  padding: 50px 45px;
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+
+.welcome {
+  font-size: 28px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--text-dark);
+}
+
+.add-message {
+  font-family: 'Poppins', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  margin-top: 15px;
+  margin-bottom: 34px;
+  background: linear-gradient(90deg, var(--primary), var(--sky-blue));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.steps-section {
+  margin-top: 10px;
+  padding: 15px 12px;
+  background: rgba(220, 252, 231, 0.68);
+  border: 1px solid rgba(33, 200, 122, 0.26);
+  box-shadow: 0 14px 32px rgba(21, 128, 61, 0.10);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-radius: 10px;
+  text-align: left;
+}
+
+.steps-section h3 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: var(--text-dark);
+}
+
+.steps-section ol {
+  margin-left: 20px;
+  font-size: 13px;
+  color: var(--text-dark);
+  line-height: 1.6;
+}
+
+.steps-section li {
+  margin-bottom: 6px;
+}
+
+.link-panel {
+  margin-top: 28px;
+  text-align: left;
+}
+
+.link-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-bottom: 10px;
+}
+
+.link-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid #DCDFF1;
+  background: #F8F9FF;
+}
+
+.link-box input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--text-dark);
+  font-size: 14px;
+  outline: none;
+}
+
+.helper {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--text-light);
+  text-align: left;
+  line-height: 1.6;
+}
+
+.download-panel {
+  margin-top: 18px;
+  text-align: left;
+}
+
+.download-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-bottom: 10px;
+}
+
+.download-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.status {
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--green);
+  text-align: left;
+  min-height: 20px;
+}
+
+.status.error {
+  color: #E54878;
+}
+
+.button-row {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 28px;
+  flex-wrap: wrap;
+}
+
+.button {
+  padding: 14px 24px;
+  border-radius: 14px;
+  border: none;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.button.primary {
+  background: linear-gradient(90deg, var(--primary), var(--sky-blue));
+  color: white;
+}
+
+.button.primary:disabled {
+  opacity: 0.75;
+  cursor: wait;
+}
+
+.button svg {
+  width: 15px;
+  height: 15px;
+}
+
+@media (max-width: 768px) {
+  body {
+    display: block;
+  }
+
+  .sidebar {
+    width: 100%;
+    min-height: auto;
+    padding: 20px 16px;
+  }
+
+  .main {
+    padding: 28px 16px 40px;
+  }
+
+  .card {
+    width: 100%;
+  }
+
+  .card-body {
+    padding: 36px 22px;
+  }
+
+  .button-row {
+    flex-direction: column;
+  }
+
+  .button {
+    justify-content: center;
+    width: 100%;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="sidebar">
+  <div class="logo">Focus Flow</div>
+
+  <div class="nav-item"><i data-lucide="layout-dashboard"></i>Dashboard</div>
+  <div class="nav-item active"><i data-lucide="plus-circle"></i>Add Device</div>
+  <div class="nav-item"><i data-lucide="monitor"></i>Devices</div>
+  <div class="nav-item"><i data-lucide="bar-chart-3"></i>Analytics</div>
+  <div class="nav-item"><i data-lucide="settings"></i>Settings</div>
+</div>
+
+<div class="main">
+  <div class="card">
+    <div class="card-body">
+      <div class="welcome" id="welcomeText">Welcome, there 👋</div>
+
+      <div class="add-message">
+        This device is ready to be connected to your FocusFlow workspace.
+      </div>
+
+      <div class="steps-section">
+        <h3>Next Steps:</h3>
+        <ol>
+          <li>Download the FocusFlow Agent for this device.</li>
+          <li>Open the zip file and run the included launcher.</li>
+          <li>If macOS blocks it, allow it once in Privacy &amp; Security and open it again.</li>
+          <li>Once the agent starts, click <strong>Add Device</strong>.</li>
+        </ol>
+      </div>
+
+      <div class="link-panel">
+        <div class="helper" id="helperText">
+          Opened from your invite link. No extra paste step is needed on this page.
+        </div>
+        <div class="download-panel">
+          <div class="download-label">Get FocusFlow Agent</div>
+          <div class="download-actions">
+            <a class="button primary" id="downloadMacBtn" href="/downloads/focusflow-agent/macos">
+              <i data-lucide="download"></i>
+              Download macOS Agent
+            </a>
+            <a class="button primary" id="downloadWindowsBtn" href="/downloads/focusflow-agent/windows">
+              <i data-lucide="download"></i>
+              Download Windows Agent
+            </a>
+          </div>
+        </div>
+        <div class="helper" id="agentFallbackText">
+          The downloaded package already includes this invite link. On macOS, open the zip and then open `FocusFlow Agent.app`.
+        </div>
+        <div class="status" id="copyStatus"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="/scripts/device-invite.js"></script>
+</body>
+</html>

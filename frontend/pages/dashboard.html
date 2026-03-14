@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FocusFlow Dashboard</title>
+<link rel="stylesheet" href="/styles/dashboard.css">
+</head>
+<body>
+<main class="dashboard-shell">
+    <section class="dashboard-card">
+        <p class="eyebrow">FocusFlow</p>
+        <h1 id="welcomeHeading">Loading your workspace...</h1>
+        <p id="welcomeText" class="supporting-text">
+            We are checking your session and loading your account details.
+        </p>
+
+        <div class="account-panel">
+            <div>
+                <span class="label">Name</span>
+                <p id="userName">-</p>
+            </div>
+            <div>
+                <span class="label">Email</span>
+                <p id="userEmail">-</p>
+            </div>
+            <div>
+                <span class="label">Sign-in method</span>
+                <p id="userProvider">-</p>
+            </div>
+            <div>
+                <span class="label">Connected devices</span>
+                <p id="deviceCount">-</p>
+            </div>
+        </div>
+
+        <div class="actions">
+            <a class="secondary-action" href="/">Back to auth</a>
+            <button id="logoutButton" type="button">Log out</button>
+        </div>
+    </section>
+</main>
+
+<script src="/scripts/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+* {
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background:
+        radial-gradient(circle at top left, rgba(112, 225, 84, 0.35), transparent 35%),
+        linear-gradient(160deg, #eff8eb 0%, #ffffff 55%, #eef6ff 100%);
+}
+
+.dashboard-shell {
+    width: min(100%, 780px);
+}
+
+.dashboard-card {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(46, 107, 34, 0.12);
+    border-radius: 28px;
+    padding: 36px;
+    box-shadow: 0 24px 50px rgba(45, 72, 38, 0.12);
+}
+
+.eyebrow {
+    margin: 0 0 10px;
+    color: #2e6b22;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+
+h1 {
+    margin: 0 0 12px;
+    font-size: clamp(2rem, 4vw, 3rem);
+    color: #1d2a1a;
+}
+
+.supporting-text {
+    margin: 0 0 28px;
+    color: #52624f;
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+.account-panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.account-panel div {
+    padding: 18px;
+    border-radius: 18px;
+    background: #f6faf4;
+    border: 1px solid rgba(46, 107, 34, 0.1);
+}
+
+.label {
+    display: block;
+    margin-bottom: 8px;
+    color: #6e7f68;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.account-panel p {
+    margin: 0;
+    font-size: 1rem;
+    color: #1d2a1a;
+    font-weight: 600;
+}
+
+.actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+button,
+.secondary-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 18px;
+    border-radius: 999px;
+    border: none;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+button {
+    background: linear-gradient(135deg, #70e154, #2e6b22);
+    color: white;
+    cursor: pointer;
+}
+
+.secondary-action {
+    background: #eef5eb;
+    color: #2e6b22;
+}
+
+@media (max-width: 640px) {
+    .dashboard-card {
+        padding: 24px;
+    }
+
+    .account-panel {
+        grid-template-columns: 1fr;
+    }
+
+    .actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}

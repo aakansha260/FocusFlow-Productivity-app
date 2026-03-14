@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FocusFlow Auth</title>
+<link rel="stylesheet" href="/styles/signup.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="logo">
+    <h2>FocusFlow</h2>
+</div>
+
+<div class="container" id="container">
+
+    <div class="form-container sign-in">
+        <form id="signinForm" novalidate>
+            <h1>Sign In</h1>
+
+            <p class="form-subtext">
+                Welcome back! Enter your details to continue.
+            </p>
+
+            <div class="input-group">
+                <input id="signinEmail" type="email" name="email" placeholder="Enter your email" autocomplete="email" required />
+            </div>
+
+            <div class="input-group">
+                <div class="password-field">
+                    <input id="signinPassword" type="password" name="password" placeholder="Enter your password" autocomplete="current-password" required />
+                    <button class="password-toggle" type="button" data-password-toggle aria-label="Show password">Show</button>
+                </div>
+            </div>
+
+            <div class="options">
+                <label class="remember-me">
+                    <input id="rememberMe" type="checkbox"> Remember me
+                </label>
+
+                <a href="/forgot-password" class="forgot-password">
+                    Forgot Password?
+                </a>
+            </div>
+
+            <p id="signinMessage" class="form-message" aria-live="polite"></p>
+
+            <button type="submit" class="btn-signin">
+                Let's Focus
+            </button>
+
+            <div class="divider">
+                Or continue with
+            </div>
+
+            <div class="social-container">
+                <a href="#" class="social google" id="googleSigninButton">
+                    <i class="fab fa-google"></i>
+                    Continue with Google
+                </a>
+                <p id="googleSigninStatus" class="social-status sr-only" aria-live="polite"></p>
+            </div>
+
+            <p class="signup-text">
+                Don’t have an account?
+                <span class="switch-link" id="goSignUp">
+                    Create account
+                </span>
+            </p>
+        </form>
+    </div>
+
+    <div class="form-container sign-up">
+        <form id="signupForm" novalidate>
+            <h1>Create your account</h1>
+            <p class="form-subtext">
+                Start building better focus habits today.
+            </p>
+            <p id="signupMessage" class="form-message" aria-live="polite"></p>
+
+            <div class="input-group">
+                <input id="signupName" type="text" name="name" placeholder="Enter your name" autocomplete="name" required />
+            </div>
+
+            <div class="input-group">
+                <input id="signupEmail" type="email" name="email" placeholder="Enter your email" autocomplete="email" required />
+            </div>
+
+            <div class="input-group">
+                <div class="password-field">
+                    <input id="signupPassword" type="password" name="password" placeholder="Create a password" autocomplete="new-password" required />
+                    <button class="password-toggle" type="button" data-password-toggle aria-label="Show password">Show</button>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <div class="password-field">
+                    <input id="signupConfirmPassword" type="password" name="confirmPassword" placeholder="Confirm your password" autocomplete="new-password" required />
+                    <button class="password-toggle" type="button" data-password-toggle aria-label="Show password">Show</button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-signup">
+                Create Account
+            </button>
+
+            <div class="divider">
+                Or continue with
+            </div>
+
+            <div class="social-container">
+                <a href="#" class="social google" id="googleSignupButton">
+                    <i class="fab fa-google"></i>
+                    Continue with Google
+                </a>
+                <p id="googleSignupStatus" class="social-status sr-only" aria-live="polite"></p>
+            </div>
+
+            <p class="signup-text">
+                Already have an account?
+                <span class="switch-link" id="goSignIn">
+                    Sign In
+                </span>
+            </p>
+        </form>
+    </div>
+
+    <div class="overlay-container">
+        <div class="overlay">
+            <div class="overlay-panel overlay-left">
+                <img src="/Images/img.jpg"
+                     alt="Productivity Illustration"
+                     class="overlay-image">
+
+                <button class="ghost" id="signIn" type="button">
+                    Sign In
+                </button>
+            </div>
+
+            <div class="overlay-panel overlay-right">
+                <img src="/Images/img.jpg"
+                     alt="Dashboard Preview"
+                     class="overlay-image">
+
+                <button class="ghost" id="signUp" type="button">
+                    Sign Up
+                </button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div id="googleSigninHidden" class="google-hidden-slot" aria-hidden="true"></div>
+<div id="googleSignupHidden" class="google-hidden-slot" aria-hidden="true"></div>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="/scripts/auth.js"></script>
+
+</body>
+</html>

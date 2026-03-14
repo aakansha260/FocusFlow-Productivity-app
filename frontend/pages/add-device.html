@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Add Device - FocusFlow</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600&family=Pacifico&display=swap">
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="stylesheet" href="/styles/add-device.css">
+</head>
+<body>
+<div class="sidebar">
+    <div class="logo">Focus Flow</div>
+
+    <div class="nav-item"><i data-lucide="layout-dashboard"></i>Dashboard</div>
+    <div class="nav-item active"><i data-lucide="plus-circle"></i>Add Device</div>
+    <div class="nav-item"><i data-lucide="monitor"></i>Devices</div>
+    <div class="nav-item"><i data-lucide="bar-chart-3"></i>Analytics</div>
+    <div class="nav-item"><i data-lucide="settings"></i>Settings</div>
+</div>
+
+<div class="main">
+    <div class="card" id="deviceCard">
+        <div class="card-body">
+            <div class="welcome" id="welcomeText">Welcome 👋</div>
+
+            <div class="add-message">
+                Securely connect a new device to your workspace.
+            </div>
+
+            <div class="steps-section">
+                <h3>How to Add Device:</h3>
+                <ol>
+                    <li><strong>Enter a device name</strong> for the laptop or desktop you want to connect.</li>
+                    <li><strong>Click "Send Invite Link"</strong> below.</li>
+                    <li>An invitation link will be sent to <strong id="registeredEmailInline">your registered email</strong>.</li>
+                    <li>Open that link on the exact device you want to add.</li>
+                    <li>Complete the agent installation step on that device to finish setup.</li>
+                </ol>
+            </div>
+
+            <form id="addDeviceForm" novalidate>
+                <div class="input-group">
+                    <label class="sr-only" for="deviceName">Device name</label>
+                    <input id="deviceName" name="deviceName" type="text" placeholder="e.g. Harshada's MacBook" required>
+                </div>
+
+                <p id="formMessage" class="form-message" aria-live="polite"></p>
+
+                <div class="button-wrapper">
+                    <button class="button" id="inviteBtn" type="submit">
+                        <i data-lucide="send"></i>
+                        <span id="btnText">Send Invite Link</span>
+                    </button>
+                </div>
+            </form>
+
+            <div class="success-area" id="successArea">
+                <i data-lucide="check-circle"></i><br>
+                <span id="successText">Invite sent successfully.</span>
+            </div>
+
+            <div class="timer" id="timerText">1:00</div>
+
+            <div class="note" id="inviteNote">
+                Please open the invitation link on the same device you wish to add.
+            </div>
+
+            <div id="inviteLinkBox" class="invite-link-box hidden">
+                <p class="invite-link-title">Local invite link</p>
+                <p class="invite-link-text">Shown only during local development if email delivery is unavailable.</p>
+                <a id="inviteLink" href="#"></a>
+            </div>
+
+            <div class="secondary-actions">
+                <a class="secondary-link" href="/dashboard">Back to dashboard</a>
+                <button class="logout-button" id="logoutButton" type="button">Log out</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/scripts/add-device.js"></script>
+</body>
+</html>
