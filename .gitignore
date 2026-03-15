@@ -1,5 +1,6 @@
 .DS_Store
 frontend/.DS_Store
 frontend/pages/.DS_Store
+Thumbs.db
 agent/build/
 agent/dist/
