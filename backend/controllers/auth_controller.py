@@ -1,3 +1,4 @@
+import calendar
 import datetime
 import hashlib
 import smtplib
@@ -929,6 +930,7 @@ def agent_heartbeat():
 
 def dashboard(current_user):
     devices = get_active_devices_for_user(current_user["id"])
+    analytics = build_dashboard_analytics(devices[0]["id"] if devices else None)
     return jsonify(
         {
             "message": "Welcome to your dashboard",
@@ -958,8 +960,617 @@ def dashboard(current_user):
                 }
                 for device in devices
             ],
+            **analytics,
         }
     )
+
+
+def get_primary_device_id(current_user):
+    devices = get_active_devices_for_user(current_user["id"])
+    return devices[0]["id"] if devices else None
+
+
+def focus_session_active(current_user):
+    device_id = get_primary_device_id(current_user)
+    if not device_id:
+        return json_error("No active device available", 400)
+
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute(
+            """
+            SELECT session_id, start_time, end_time, status
+            FROM focus_sessions
+            WHERE device_id = %s AND status = 'running'
+            ORDER BY start_time DESC
+            LIMIT 1
+            """,
+            (device_id,),
+        )
+        active_session = cursor.fetchone()
+        cursor.execute(
+            """
+            SELECT COALESCE(SUM(TIMESTAMPDIFF(
+                MINUTE,
+                start_time,
+                COALESCE(end_time, UTC_TIMESTAMP())
+            )), 0) AS total_minutes
+            FROM focus_sessions
+            WHERE device_id = %s
+              AND start_time >= UTC_DATE()
+              AND start_time < UTC_DATE() + INTERVAL 1 DAY
+            """,
+            (device_id,),
+        )
+        row = cursor.fetchone()
+        today_minutes = int(row.get("total_minutes") or 0) if row else 0
+
+        return jsonify(
+            {
+                "active": bool(active_session),
+                "session": {
+                    "id": active_session["session_id"],
+                    "start_time": active_session["start_time"].isoformat()
+                    if active_session.get("start_time")
+                    and hasattr(active_session["start_time"], "isoformat")
+                    else active_session.get("start_time"),
+                    "status": active_session.get("status"),
+                }
+                if active_session
+                else None,
+                "today_minutes": today_minutes,
+            }
+        )
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection is not None and connection.is_connected():
+            connection.close()
+
+
+def focus_session_start(current_user):
+    device_id = get_primary_device_id(current_user)
+    if not device_id:
+        return json_error("No active device available", 400)
+
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute(
+            """
+            SELECT session_id, start_time, status
+            FROM focus_sessions
+            WHERE device_id = %s AND status = 'running'
+            ORDER BY start_time DESC
+            LIMIT 1
+            """,
+            (device_id,),
+        )
+        active_session = cursor.fetchone()
+        if active_session:
+            return jsonify(
+                {
+                    "message": "Focus session already running",
+                    "session": {
+                        "id": active_session["session_id"],
+                        "start_time": active_session["start_time"].isoformat()
+                        if active_session.get("start_time")
+                        and hasattr(active_session["start_time"], "isoformat")
+                        else active_session.get("start_time"),
+                        "status": active_session.get("status"),
+                    },
+                }
+            )
+
+        cursor.execute(
+            """
+            INSERT INTO focus_sessions (device_id, start_time, status)
+            VALUES (%s, UTC_TIMESTAMP(), 'running')
+            """,
+            (device_id,),
+        )
+        connection.commit()
+        session_id = cursor.lastrowid
+        cursor.execute(
+            """
+            SELECT session_id, start_time, status
+            FROM focus_sessions
+            WHERE session_id = %s
+            """,
+            (session_id,),
+        )
+        session = cursor.fetchone()
+        return jsonify(
+            {
+                "message": "Focus session started",
+                "session": {
+                    "id": session["session_id"],
+                    "start_time": session["start_time"].isoformat()
+                    if session.get("start_time")
+                    and hasattr(session["start_time"], "isoformat")
+                    else session.get("start_time"),
+                    "status": session.get("status"),
+                },
+            }
+        )
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection is not None and connection.is_connected():
+            connection.close()
+
+
+def focus_session_stop(current_user):
+    device_id = get_primary_device_id(current_user)
+    if not device_id:
+        return json_error("No active device available", 400)
+
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute(
+            """
+            SELECT session_id, start_time
+            FROM focus_sessions
+            WHERE device_id = %s AND status = 'running'
+            ORDER BY start_time DESC
+            LIMIT 1
+            """,
+            (device_id,),
+        )
+        active_session = cursor.fetchone()
+        if not active_session:
+            return json_error("No active focus session", 400)
+
+        cursor.execute(
+            """
+            UPDATE focus_sessions
+            SET end_time = UTC_TIMESTAMP(), status = 'completed'
+            WHERE session_id = %s
+            """,
+            (active_session["session_id"],),
+        )
+        connection.commit()
+        cursor.execute(
+            """
+            SELECT session_id, start_time, end_time, status,
+                   TIMESTAMPDIFF(MINUTE, start_time, end_time) AS duration_minutes
+            FROM focus_sessions
+            WHERE session_id = %s
+            """,
+            (active_session["session_id"],),
+        )
+        session = cursor.fetchone()
+        return jsonify(
+            {
+                "message": "Focus session stopped",
+                "session": {
+                    "id": session["session_id"],
+                    "start_time": session["start_time"].isoformat()
+                    if session.get("start_time")
+                    and hasattr(session["start_time"], "isoformat")
+                    else session.get("start_time"),
+                    "end_time": session["end_time"].isoformat()
+                    if session.get("end_time") and hasattr(session["end_time"], "isoformat")
+                    else session.get("end_time"),
+                    "status": session.get("status"),
+                    "duration_minutes": int(session.get("duration_minutes") or 0),
+                },
+            }
+        )
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection is not None and connection.is_connected():
+            connection.close()
+
+
+def table_exists(cursor, table_name):
+    cursor.execute(
+        """
+        SELECT 1
+        FROM INFORMATION_SCHEMA.TABLES
+        WHERE TABLE_SCHEMA = DATABASE()
+        AND TABLE_NAME = %s
+        """,
+        (table_name,),
+    )
+    return cursor.fetchone() is not None
+
+
+def get_table_columns(cursor, table_name):
+    cursor.execute(
+        """
+        SELECT COLUMN_NAME
+        FROM INFORMATION_SCHEMA.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE()
+        AND TABLE_NAME = %s
+        """,
+        (table_name,),
+    )
+    return {row[0].lower() for row in cursor.fetchall()}
+
+
+def pick_column(columns, candidates):
+    for candidate in candidates:
+        if candidate.lower() in columns:
+            return candidate
+    return None
+
+
+def get_duration_expression(columns):
+    duration_column = pick_column(
+        columns,
+        [
+            "duration_minutes",
+            "duration_min",
+            "duration_seconds",
+            "duration_secs",
+            "duration_ms",
+            "duration_milliseconds",
+            "duration",
+            "total_minutes",
+            "total_seconds",
+            "focused_minutes",
+            "focused_seconds",
+        ],
+    )
+    if duration_column:
+        column_lower = duration_column.lower()
+        if "ms" in column_lower:
+            return f"{duration_column} / 60000"
+        if "sec" in column_lower:
+            return f"{duration_column} / 60"
+        return duration_column
+
+    start_column = pick_column(
+        columns,
+        ["start_time", "started_at", "start_at", "session_start", "start_ts"],
+    )
+    end_column = pick_column(
+        columns,
+        ["end_time", "ended_at", "end_at", "session_end", "end_ts"],
+    )
+    if start_column and end_column:
+        return f"TIMESTAMPDIFF(MINUTE, {start_column}, {end_column})"
+
+    return None
+
+
+def get_date_column(columns):
+    return pick_column(
+        columns,
+        [
+            "start_time",
+            "started_at",
+            "start_at",
+            "session_start",
+            "end_time",
+            "ended_at",
+            "end_at",
+            "created_at",
+            "logged_at",
+            "timestamp",
+        ],
+    )
+
+
+def classify_productivity(value):
+    if value is None:
+        return None
+    if isinstance(value, (int, bool)):
+        return bool(value)
+    lowered = str(value).strip().lower()
+    if lowered in {"1", "true", "yes", "productive", "work", "focus", "education", "learning"}:
+        return True
+    if lowered in {
+        "0",
+        "false",
+        "no",
+        "unproductive",
+        "distracting",
+        "distraction",
+        "social",
+        "entertainment",
+        "gaming",
+        "games",
+    }:
+        return False
+    return None
+
+
+def build_dashboard_analytics(device_id):
+    defaults = {
+        "total_focus_time": 0,
+        "focus_sessions": 0,
+        "streak": 0,
+        "efficiency": 0,
+        "productive_time": 0,
+        "distraction_time": 0,
+        "top_distractions": [],
+        "focus_trend": [],
+        "best_focus_time": {"period": "Unknown", "range": "--:-- - --:--"},
+    }
+
+    if not device_id:
+        return defaults
+
+    connection = None
+    cursor = None
+
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
+
+        total_focus_time = 0
+        focus_sessions = 0
+        focus_trend = []
+        streak = 0
+        best_focus_time = defaults["best_focus_time"]
+
+        if table_exists(cursor, "focus_sessions"):
+            focus_columns = get_table_columns(cursor, "focus_sessions")
+            duration_expr = get_duration_expression(focus_columns)
+            date_column = get_date_column(focus_columns)
+            start_column = pick_column(
+                focus_columns,
+                ["start_time", "started_at", "start_at", "session_start", "start_ts"],
+            )
+
+            if date_column:
+                cursor.execute(
+                    f"""
+                    SELECT
+                        COALESCE(SUM({duration_expr}), 0) AS total_minutes,
+                        COUNT(*) AS sessions
+                    FROM focus_sessions
+                    WHERE device_id = %s
+                    AND {date_column} >= UTC_DATE()
+                    AND {date_column} < UTC_DATE() + INTERVAL 1 DAY
+                    """
+                    if duration_expr
+                    else f"""
+                    SELECT 0 AS total_minutes, COUNT(*) AS sessions
+                    FROM focus_sessions
+                    WHERE device_id = %s
+                    AND {date_column} >= UTC_DATE()
+                    AND {date_column} < UTC_DATE() + INTERVAL 1 DAY
+                    """,
+                    (device_id,),
+                )
+                row = cursor.fetchone()
+                if row:
+                    total_focus_time = int(round(row[0] or 0))
+                    focus_sessions = int(row[1] or 0)
+
+            if duration_expr and date_column:
+                cursor.execute(
+                    f"""
+                    SELECT DATE({date_column}) AS session_day,
+                           COALESCE(SUM({duration_expr}), 0) AS total_minutes
+                    FROM focus_sessions
+                    WHERE device_id = %s
+                    AND {date_column} >= UTC_DATE() - INTERVAL 6 DAY
+                    GROUP BY DATE({date_column})
+                    ORDER BY DATE({date_column})
+                    """,
+                    (device_id,),
+                )
+                trend_rows = cursor.fetchall()
+                trend_map = {
+                    row[0]: int(round(row[1] or 0)) for row in (trend_rows or []) if row[0]
+                }
+                today = datetime.datetime.utcnow().date()
+                for offset in range(6, -1, -1):
+                    day = today - datetime.timedelta(days=offset)
+                    focus_trend.append(
+                        {
+                            "day": calendar.day_abbr[day.weekday()],
+                            "time": trend_map.get(day, 0),
+                        }
+                    )
+
+            if date_column:
+                cursor.execute(
+                    f"""
+                    SELECT DISTINCT DATE({date_column}) AS session_day
+                    FROM focus_sessions
+                    WHERE device_id = %s
+                    AND {date_column} >= UTC_DATE() - INTERVAL 60 DAY
+                    ORDER BY session_day DESC
+                    """,
+                    (device_id,),
+                )
+                days = [row[0] for row in cursor.fetchall() if row and row[0]]
+                day_set = set(days)
+                today = datetime.datetime.utcnow().date()
+                while today in day_set:
+                    streak += 1
+                    today -= datetime.timedelta(days=1)
+
+            if start_column:
+                cursor.execute(
+                    f"""
+                    SELECT HOUR({start_column}) AS session_hour, COUNT(*) AS sessions
+                    FROM focus_sessions
+                    WHERE device_id = %s
+                    AND {start_column} >= UTC_DATE() - INTERVAL 30 DAY
+                    GROUP BY session_hour
+                    """,
+                    (device_id,),
+                )
+                hour_counts = cursor.fetchall() or []
+                period_counts = {
+                    "Morning": 0,
+                    "Afternoon": 0,
+                    "Evening": 0,
+                    "Night": 0,
+                }
+                for hour_value, sessions_count in hour_counts:
+                    hour = int(hour_value or 0)
+                    sessions = int(sessions_count or 0)
+                    if 6 <= hour <= 11:
+                        period_counts["Morning"] += sessions
+                    elif 12 <= hour <= 16:
+                        period_counts["Afternoon"] += sessions
+                    elif 17 <= hour <= 20:
+                        period_counts["Evening"] += sessions
+                    else:
+                        period_counts["Night"] += sessions
+
+                if any(period_counts.values()):
+                    best_period = max(period_counts, key=period_counts.get)
+                    ranges = {
+                        "Morning": "06:00-11:59",
+                        "Afternoon": "12:00-16:59",
+                        "Evening": "17:00-20:59",
+                        "Night": "21:00-05:59",
+                    }
+                    best_focus_time = {
+                        "period": best_period,
+                        "range": ranges.get(best_period, "--:-- - --:--"),
+                    }
+
+        productive_time = 0
+        distraction_time = 0
+        distraction_map = {}
+
+        def collect_usage(
+            table_name,
+            catalog_name,
+            usage_name_candidates,
+            catalog_display_candidates,
+            catalog_join_candidates,
+            join_id_candidates,
+        ):
+            nonlocal productive_time, distraction_time, distraction_map
+
+            if not table_exists(cursor, table_name):
+                return
+
+            usage_columns = get_table_columns(cursor, table_name)
+            duration_expr = get_duration_expression(usage_columns)
+            if not duration_expr:
+                return
+
+            time_column = pick_column(
+                usage_columns,
+                ["start_time", "started_at", "logged_at", "created_at", "timestamp", "session_start"],
+            )
+            usage_name_column = pick_column(usage_columns, usage_name_candidates)
+            join_id_column = pick_column(usage_columns, join_id_candidates)
+
+            join_clause = ""
+            catalog_columns = set()
+            catalog_display_column = None
+            catalog_join_column = None
+            classification_column = None
+            if table_exists(cursor, catalog_name):
+                catalog_columns = get_table_columns(cursor, catalog_name)
+                catalog_display_column = pick_column(catalog_columns, catalog_display_candidates)
+                catalog_join_column = pick_column(catalog_columns, catalog_join_candidates)
+                classification_column = pick_column(
+                    catalog_columns,
+                    ["is_productive", "productive", "productivity", "classification", "category"],
+                )
+
+                if join_id_column and "id" in catalog_columns:
+                    join_clause = f"LEFT JOIN {catalog_name} c ON u.{join_id_column} = c.id"
+                elif usage_name_column and catalog_join_column:
+                    join_clause = (
+                        f"LEFT JOIN {catalog_name} c ON u.{usage_name_column} = c.{catalog_join_column}"
+                    )
+
+            if catalog_display_column:
+                if usage_name_column:
+                    name_expr = f"COALESCE(c.{catalog_display_column}, u.{usage_name_column})"
+                else:
+                    name_expr = f"c.{catalog_display_column}"
+            elif usage_name_column:
+                name_expr = f"u.{usage_name_column}"
+            else:
+                name_expr = "'Unknown'"
+
+            class_expr = f"c.{classification_column}" if classification_column and join_clause else "NULL"
+
+            where_clause = "u.device_id = %s"
+            if time_column:
+                where_clause += f" AND u.{time_column} >= UTC_DATE() AND u.{time_column} < UTC_DATE() + INTERVAL 1 DAY"
+
+            cursor.execute(
+                f"""
+                SELECT {name_expr} AS item_name,
+                       {class_expr} AS class_value,
+                       COALESCE(SUM({duration_expr}), 0) AS total_minutes
+                FROM {table_name} u
+                {join_clause}
+                WHERE {where_clause}
+                GROUP BY item_name, class_value
+                """,
+                (device_id,),
+            )
+            for item_name, class_value, total_minutes in cursor.fetchall() or []:
+                minutes = int(round(total_minutes or 0))
+                if minutes <= 0:
+                    continue
+                productivity = classify_productivity(class_value)
+                if productivity is True:
+                    productive_time += minutes
+                elif productivity is False:
+                    distraction_time += minutes
+                    key = item_name or "Unknown"
+                    distraction_map[key] = distraction_map.get(key, 0) + minutes
+
+        collect_usage(
+            "app_usage",
+            "app_catalog",
+            ["app_identifier", "app_name", "name", "application", "title"],
+            ["display_name", "app_name", "name", "title", "app_identifier"],
+            ["app_identifier"],
+            ["app_id", "application_id", "catalog_id"],
+        )
+        collect_usage(
+            "site_usage",
+            "site_catalog",
+            ["domain", "site", "url", "host", "name"],
+            ["display_name", "domain", "site", "url", "host", "name"],
+            ["domain", "host", "url"],
+            ["site_id", "website_id", "catalog_id"],
+        )
+
+        top_distractions = [
+            {"name": name, "time": minutes}
+            for name, minutes in sorted(
+                distraction_map.items(), key=lambda item: item[1], reverse=True
+            )[:5]
+        ]
+
+        total_usage = productive_time + distraction_time
+        efficiency = int(round((productive_time / total_usage) * 100)) if total_usage else 0
+
+        return {
+            "total_focus_time": total_focus_time,
+            "focus_sessions": focus_sessions,
+            "streak": streak,
+            "efficiency": efficiency,
+            "productive_time": productive_time,
+            "distraction_time": distraction_time,
+            "top_distractions": top_distractions,
+            "focus_trend": focus_trend,
+            "best_focus_time": best_focus_time,
+        }
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection is not None and connection.is_connected():
+            connection.close()
 
 
 def forgot_password():

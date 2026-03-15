@@ -3,6 +3,9 @@ from flask import Blueprint, g
 from controllers.auth_controller import (
     agent_heartbeat,
     dashboard,
+    focus_session_active,
+    focus_session_start,
+    focus_session_stop,
     forgot_password,
     get_device_invite_details,
     get_device_invite_status,
@@ -80,3 +83,21 @@ def agent_heartbeat_route():
 @token_required
 def dashboard_route():
     return dashboard(g.current_user)
+
+
+@auth_bp.route("/api/focus-sessions/active", methods=["GET"])
+@token_required
+def focus_session_active_route():
+    return focus_session_active(g.current_user)
+
+
+@auth_bp.route("/api/focus-sessions/start", methods=["POST"])
+@token_required
+def focus_session_start_route():
+    return focus_session_start(g.current_user)
+
+
+@auth_bp.route("/api/focus-sessions/stop", methods=["POST"])
+@token_required
+def focus_session_stop_route():
+    return focus_session_stop(g.current_user)

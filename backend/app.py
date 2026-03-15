@@ -102,6 +102,22 @@ def create_app():
     def device_invite_page():
         return send_from_directory(app.static_folder, "pages/device-invite.html")
 
+    @app.route("/focus")
+    def focus_page():
+        return send_from_directory(app.static_folder, "pages/focusmode.html")
+
+    @app.route("/app-rules")
+    def app_rules_page():
+        return send_from_directory(app.static_folder, "pages/apprules.html")
+
+    @app.route("/web-rules")
+    def web_rules_page():
+        return send_from_directory(app.static_folder, "pages/siterules.html")
+
+    @app.route("/analytics")
+    def analytics_page():
+        return send_from_directory(app.static_folder, "pages/analytics copy.html")
+
     @app.route("/downloads/focusflow-agent.py")
     def download_agent():
         return send_from_directory(

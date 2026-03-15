@@ -1,46 +1,364 @@
 <!DOCTYPE html>
+
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FocusFlow Dashboard</title>
-<link rel="stylesheet" href="/styles/dashboard.css">
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#6161ff",
+                        "background-light": "#f5f5f8",
+                        "background-dark": "#0f0f23",
+                        "card-white": "#FFFFFF",
+                        "text-main": "#2F3E46",
+                        "border-gray": "#E9ECEF",
+                        "stat-purple": "#E9E7FF",
+                        "stat-yellow": "#FFF3CD",
+                        "stat-teal": "#DFF7F6",
+                        "stat-pink": "#FFE6EB"
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <title>FocusFlow Dashboard</title>
 </head>
-<body>
-<main class="dashboard-shell">
-    <section class="dashboard-card">
-        <p class="eyebrow">FocusFlow</p>
-        <h1 id="welcomeHeading">Loading your workspace...</h1>
-        <p id="welcomeText" class="supporting-text">
-            We are checking your session and loading your account details.
-        </p>
 
-        <div class="account-panel">
-            <div>
-                <span class="label">Name</span>
-                <p id="userName">-</p>
+<body class="bg-blue-50 dark:bg-background-dark font-display text-text-main dark:text-slate-100">
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside
+            class="w-64 bg-white dark:bg-slate-900 border-r border-border-gray dark:border-slate-800 flex flex-col fixed h-full">
+            <div class="p-6 flex items-center gap-3">
+                <div class=" flex items-center justify-center text-white">
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-slate-900 dark:text-white leading-none">FocusFlow</h1>
+                </div>
             </div>
-            <div>
-                <span class="label">Email</span>
-                <p id="userEmail">-</p>
-            </div>
-            <div>
-                <span class="label">Sign-in method</span>
-                <p id="userProvider">-</p>
-            </div>
-            <div>
-                <span class="label">Connected devices</span>
-                <p id="deviceCount">-</p>
-            </div>
-        </div>
+            <nav class="flex-1 px-4 py-4 space-y-1">
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-blue-100 text-primary font-semibold"
+                    href="#">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span class="text-sm">Dashboard</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                    href="/focus">
+                    <span class="material-symbols-outlined">target</span>
+                    <span class="text-sm">Focus</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                    href="/app-rules">
+                    <span class="material-symbols-outlined">shield_lock</span>
+                    <span class="text-sm">App Rules</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                    href="/web-rules">
+                    <span class="material-symbols-outlined">language</span>
+                    <span class="text-sm">Web Rules</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                    href="/analytics">
+                    <span class="material-symbols-outlined">schedule</span>
+                    <span class="text-sm">Usage</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                    href="#">
+                    <span class="material-symbols-outlined">bar_chart</span>
+                    <span class="text-sm">Reports</span>
+                </a><a
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                    href="settings.html">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span class="text-sm">Settings</span>
+                </a>
+            </nav>
+            <div class="px-4 py-6 border-t border-border-gray dark:border-slate-800 space-y-1">
 
-        <div class="actions">
-            <a class="secondary-action" href="/">Back to auth</a>
-            <button id="logoutButton" type="button">Log out</button>
-        </div>
-    </section>
-</main>
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                    id="logoutButton" href="#">
+                    <span class="material-symbols-outlined">logout</span>
+                    <span class="text-sm">Log Out</span>
+                </a>
+                <div class="">
+                </div>
+            </div>
+        </aside>
+        <!-- Main Content -->
+        <main class="ml-64 flex-1">
+            <!-- Header -->
+            <header
+                class="h-16 bg-white dark:bg-slate-900 border-b border-border-gray dark:border-slate-800 px-8 flex items-center justify-between sticky top-0 z-10">
+                <div class="flex items-center gap-8">
+                    <div class="relative w-64">
+                    </div>
+                </div>
+                <div class="flex items-center gap-6">
+                    <button
+                        class="flex items-center gap-2 bg-blue-500 hover:bg-blue-400 text-white px-5 py-2 rounded-lg text-sm font-bold transition-all shadow-md">
+                        <span class="material-symbols-outlined text-lg">timer</span>
+                        Start Focus
+                    </button>
+                    <div class="flex items-center gap-3">
+                        <div class="text-right">
+                        </div>
+                        <div
+                            class="size-9 rounded-full bg-slate-200 dark:bg-slate-700 border border-border-gray dark:border-slate-600 overflow-hidden">
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <div class="p-8 space-y-8">
+                <!-- Welcome Section -->
+                <div>
+                    <h3 class="text-2xl font-bold text-slate-900 dark:text-white" id="welcomeHeading">Welcome back! 👋</h3>
+                    <p class="text-slate-500 text-sm" id="welcomeText">You've reached 85% of your focus goal today.</p>
+                </div>
+                <!-- Stats Row -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div
+                        class="bg-gradient-to-b from-blue-200 to-white p-6 rounded-xl border border-primary/10 border-b-1">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="p-2 rounded-lg bg-gradient-to-br from-blue-200 to-blue-400 text-blue-700">
+                                <span class="material-symbols-outlined">hourglass_empty</span>
+                            </div>
+                            <span class="text-xs font-bold text-primary">+12% vs last week</span>
+                        </div>
+                        <p class="text-slate-600 text-sm font-medium">Total Focus Time</p>
+                        <h4 class="text-2xl font-bold text-slate-900" id="totalFocusTime">5h 20m</h4>
+                    </div>
+                    <div
+                        class="bg-gradient-to-b from-yellow-100 to-white p-6 rounded-xl border border-primary/10 border-b-1">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="p-2 rounded-lg bg-gradient-to-br from-yellow-200 to-yellow-400 text-yellow-700">
+                                <span class="material-symbols-outlined">history</span>
+                            </div>
+                        </div>
+                        <p class="text-yellow-900/60 text-sm font-medium">Focus Sessions</p>
+                        <h4 class="text-2xl font-bold text-yellow-900" id="focusSessions">8</h4>
+                    </div>
+                    <div
+                        class="bg-gradient-to-b from-green-100 to-white p-6 rounded-xl border border-green/10 border-b-1">
 
-<script src="/scripts/dashboard.js"></script>
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="p-2 rounded-lg bg-gradient-to-br from-green-200 to-green-400 text-green-700">
+                                <span class="material-symbols-outlined">local_fire_department</span>
+                            </div>
+                        </div>
+                        <p class="text-teal-900/60 text-sm font-medium">Current Streak</p>
+                        <h4 class="text-2xl font-bold text-teal-900" id="currentStreak">5 Days</h4>
+                    </div>
+                    <div
+                        class="bg-gradient-to-b from-red-100 to-white p-6 rounded-xl border border-primary/10 border-b-1">
+
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="p-2 rounded-lg bg-gradient-to-br from-pink-200 to-pink-400 text-pink-700"> <span
+                                    class="material-symbols-outlined">trending_up</span>
+                            </div>
+                        </div>
+                        <p class="text-pink-900/60 text-sm font-medium">Efficiency Score</p>
+                        <h4 class="text-2xl font-bold text-pink-900" id="efficiencyScore">92%</h4>
+                    </div>
+                </div>
+                <!-- Charts Row -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Donut Card -->
+                    <div
+                        class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-border-gray dark:border-slate-800 lg:col-span-1">
+                        <h5 class="text-base font-bold mb-6">Focus vs Distraction</h5>
+                        <div class="relative size-48 mx-auto flex items-center justify-center">
+                            <svg class="size-full -rotate-90">
+                                <circle class="dark:stroke-slate-800" cx="96" cy="96" fill="transparent" r="80"
+                                    stroke="salmon" stroke-width="5"></circle>
+                                <circle cx="96" cy="96" fill="transparent" r="80" stroke="mediumseagreen"
+                                    stroke-dasharray="502" stroke-dashoffset="120" stroke-linecap="round"
+                                    stroke-width="5" id="focusDonutProgress"></circle>
+                            </svg>
+                            <div class="absolute text-center">
+                                <span class="text-2xl font-bold block" id="focusVsDistractionPercent">78%</span>
+                                <span
+                                    class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Focused</span>
+                            </div>
+                        </div>
+                        <div class="mt-6 space-y-3">
+                            <div class="flex items-center justify-between text-sm">
+                                <div class="flex items-center gap-2">
+                                    <div class="size-3 rounded-full bg-mediumseagreen-400"></div>
+                                    <span class="text-slate-500 font-medium">Productive</span>
+                                </div>
+                                <span class="font-bold" id="productiveTimeValue">4h 15m</span>
+                            </div>
+                            <div class="flex items-center justify-between text-sm">
+                                <div class="flex items-center gap-2">
+                                    <div class="size-3 rounded-full bg-border-gray dark:bg-slate-700"></div>
+                                    <span class="text-slate-500 font-medium">Distractions</span>
+                                </div>
+                                <span class="font-bold" id="distractionTimeValue">1h 05m</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Line Chart Card -->
+                    <div
+                        class="bg-purple-100/40 dark:bg-slate-900 p-6 rounded-xl border border-border-gray border-2 dark:border-slate-800 lg:col-span-2">
+                        <div class="flex justify-between items-center mb-8">
+                            <h5 class="text-base font-bold">7-Day Focus Trend</h5>
+                            <select
+                                class="text-xs font-bold bg-slate-50 dark:bg-slate-800 border-none rounded-lg focus:ring-0 cursor-pointer">
+                                <option>Last 7 Days</option>
+                                <option>Last 30 Days</option>
+                            </select>
+                        </div>
+                        <div class="h-56 w-full flex flex-col justify-between">
+                            <div class="relative h-48 w-full">
+                                <!-- Abstract Line Visualization -->
+                                <svg class="w-full h-full" preserveaspectratio="none" viewbox="0 0 600 200">
+                                    <defs>
+                                        <lineargradient id="grad" x1="0%" x2="0%" y1="0%" y2="100%">
+                                            <stop offset="0%" style="stop-color:blue;stop-opacity:0.2"></stop>
+                                            <stop offset="100%" style="stop-color:#6161ff;stop-opacity:0"></stop>
+                                        </lineargradient>
+                                    </defs>
+                                    <path d="M0,180 Q100,100 200,140 T400,60 T600,100 L600,200 L0,200 Z"
+                                        fill="url(#grad)" id="focusTrendArea"></path>
+                                    <path d="M0,180 Q100,100 200,140 T400,60 T600,100" fill="none" stroke="#6161ff"
+                                        stroke-linecap="round" stroke-width="2" id="focusTrendLine"></path>
+                                </svg>
+                            </div>
+                            <div class="flex justify-between px-2" id="focusTrendLabels">
+                                <span class="text-[11px] font-bold text-slate-400">MON</span>
+                                <span class="text-[11px] font-bold text-slate-400">TUE</span>
+                                <span class="text-[11px] font-bold text-slate-400">WED</span>
+                                <span class="text-[11px] font-bold text-slate-400">THU</span>
+                                <span class="text-[11px] font-bold text-slate-400">FRI</span>
+                                <span class="text-[11px] font-bold text-slate-400">SAT</span>
+                                <span class="text-[11px] font-bold text-slate-400">SUN</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Bottom Row -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Top Distractions -->
+                    <div
+                        class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-border-gray dark:border-slate-800">
+                        <h5 class="text-base font-bold mb-4">Top Distractions</h5>
+                        <div class="space-y-4" id="topDistractionsList">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div
+                                        class="size-8 rounded-lg bg-pink-100 flex items-center justify-center text-pink-600">
+                                        <span class="material-symbols-outlined text-xl">camera_alt</span>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-bold">Instagram</p>
+                                        <p class="text-[11px] text-slate-500">Social Media</p>
+                                    </div>
+                                </div>
+                                <span class="text-sm font-bold">1h 15m</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div
+                                        class="size-8 rounded-lg bg-red-100 flex items-center justify-center text-red-600">
+                                        <span class="material-symbols-outlined text-xl">play_circle</span>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-bold">YouTube</p>
+                                        <p class="text-[11px] text-slate-500">Video Content</p>
+                                    </div>
+                                </div>
+                                <span class="text-sm font-bold">45m</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div
+                                        class="size-8 rounded-lg bg-blue-100 flex items-center justify-center text-blue-600">
+                                        <span class="material-symbols-outlined text-xl">forum</span>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-bold">Discord</p>
+                                        <p class="text-[11px] text-slate-500">Communication</p>
+                                    </div>
+                                </div>
+                                <span class="text-sm font-bold">32m</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Achievements -->
+                    <div
+                        class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-border-gray dark:border-slate-800">
+                        <h5 class="text-base font-bold mb-4">Achievements</h5>
+                        <div class="grid grid-cols-3 gap-4">
+                            <div class="text-center group cursor-pointer">
+                                <div
+                                    class="size-16 mx-auto rounded-full bg-yellow-50 flex items-center justify-center border-2 border-yellow-400 text-yellow-500 group-hover:scale-105 transition-transform shadow-sm">
+                                    <span class="material-symbols-outlined text-3xl">workspace_premium</span>
+                                </div>
+                                <p class="text-[10px] font-bold mt-2 uppercase text-slate-500">3 Day Streak</p>
+                            </div>
+                            <div class="text-center group cursor-pointer opacity-40">
+                                <div
+                                    class="size-16 mx-auto rounded-full bg-slate-100 flex items-center justify-center border-2 border-slate-300 text-slate-400 group-hover:scale-105 transition-transform">
+                                    <span class="material-symbols-outlined text-3xl">military_tech</span>
+                                </div>
+                                <p class="text-[10px] font-bold mt-2 uppercase text-slate-500">7 Day Streak</p>
+                            </div>
+                            <div class="text-center group cursor-pointer">
+                                <div
+                                    class="size-16 mx-auto rounded-full bg-primary/10 flex items-center justify-center border-2 border-primary text-primary group-hover:scale-105 transition-transform shadow-sm">
+                                    <span class="material-symbols-outlined text-3xl">rocket_launch</span>
+                                </div>
+                                <p class="text-[10px] font-bold mt-2 uppercase text-slate-500">Early Bird</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Best Focus Time -->
+                    <div
+                        class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-border-gray dark:border-slate-800">
+                        <h5 class="text-base font-bold mb-4">Best Focus Time</h5>
+                        <div class="flex items-center gap-6">
+                            <div
+                                class="size-20 rounded-2xl bg-stat-teal flex items-center justify-center text-teal-600">
+                                <span class="material-symbols-outlined text-5xl">wb_sunny</span>
+                            </div>
+                            <div>
+                                <p class="text-2xl font-black text-slate-900" id="bestFocusPeriod">Morning</p>
+                                <p class="text-sm text-slate-500 font-medium" id="bestFocusRange">08:00 AM - 11:30 AM</p>
+                                <div class="mt-2 flex items-center gap-1 text-teal-600 font-bold text-xs">
+                                    <span class="material-symbols-outlined text-xs">keyboard_arrow_up</span>
+                                    <span>Highest Efficiency</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
 </body>
+<script src="/scripts/dashboard.js"></script>
 </html>
