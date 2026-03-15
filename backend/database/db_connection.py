@@ -142,6 +142,20 @@ def create_users_table():
             )
             """
         )
+        cursor.execute(
+            """
+            CREATE TABLE IF NOT EXISTS focus_sessions (
+                session_id INT PRIMARY KEY AUTO_INCREMENT,
+                device_id INT NOT NULL,
+                start_time DATETIME NOT NULL,
+                end_time DATETIME NULL,
+                status VARCHAR(50) NOT NULL DEFAULT 'running',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                FOREIGN KEY (device_id) REFERENCES devices(id) ON DELETE CASCADE
+            )
+            """
+        )
         ensure_users_table_schema(cursor)
         ensure_devices_table_schema(cursor)
         ensure_device_invites_table_schema(cursor)

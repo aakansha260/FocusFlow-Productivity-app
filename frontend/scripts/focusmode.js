@@ -62,11 +62,23 @@ function formatTimeOfDay(isoString) {
   if (!isoString) {
     return "--:--";
   }
-  const date = new Date(isoString);
+  const date = parseTimestamp(isoString);
   if (Number.isNaN(date.getTime())) {
     return "--:--";
   }
   return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+function parseTimestamp(value) {
+  if (!value) {
+    return new Date("");
+  }
+  const trimmed = String(value).trim();
+  if (!trimmed) {
+    return new Date("");
+  }
+  const hasTimezone = /[zZ]$/.test(trimmed) || /[+-]\d{2}:?\d{2}$/.test(trimmed);
+  return new Date(hasTimezone ? trimmed : `${trimmed}Z`);
 }
 
 async function fetchJSON(url, options = {}) {
@@ -122,7 +134,7 @@ function clearTimer() {
 
 function startTimer(startTime) {
   clearTimer();
-  const startMs = new Date(startTime).getTime();
+  const startMs = parseTimestamp(startTime).getTime();
   if (Number.isNaN(startMs)) {
     setText("focusTimer", "0m");
     return;
