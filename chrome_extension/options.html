@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FocusFlow Site Logger Options</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 24px;
+        color: #0f172a;
+      }
+      h1 {
+        font-size: 18px;
+        margin-bottom: 16px;
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        margin-top: 16px;
+        margin-bottom: 6px;
+        color: #64748b;
+      }
+      input {
+        width: 100%;
+        max-width: 420px;
+        padding: 10px 12px;
+        border: 1px solid #cbd5f5;
+        border-radius: 8px;
+      }
+      .field-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        max-width: 520px;
+      }
+      .ghost {
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: 1px solid #cbd5f5;
+        background: #f8fafc;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        color: #0f172a;
+      }
+      button {
+        margin-top: 16px;
+        padding: 10px 16px;
+        border: none;
+        border-radius: 8px;
+        background: #2563eb;
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .status {
+        margin-top: 12px;
+        font-size: 13px;
+        color: #0f766e;
+      }
+      .hint {
+        margin-top: 6px;
+        font-size: 12px;
+        color: #475569;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>FocusFlow Site Logger</h1>
+    <form id="optionsForm">
+      <label for="baseUrl">Base URL</label>
+      <div class="field-row">
+        <input id="baseUrl" type="text" placeholder="http://127.0.0.1:5000" />
+        <button type="button" class="ghost" id="copyBaseUrl">Copy</button>
+        <button type="button" class="ghost" id="pasteBaseUrl">Paste</button>
+      </div>
+      <div class="hint">Use your backend URL.</div>
+
+      <label for="deviceId">Device ID</label>
+      <div class="field-row">
+        <input id="deviceId" type="text" placeholder="1" />
+        <button type="button" class="ghost" id="copyDeviceId">Copy</button>
+        <button type="button" class="ghost" id="pasteDeviceId">Paste</button>
+      </div>
+
+      <label for="agentKey">Agent Key</label>
+      <div class="field-row">
+        <input id="agentKey" type="text" placeholder="paste agent key" />
+        <button type="button" class="ghost" id="copyAgentKey">Copy</button>
+        <button type="button" class="ghost" id="pasteAgentKey">Paste</button>
+      </div>
+
+      <label for="intervalSeconds">Interval Seconds</label>
+      <div class="field-row">
+        <input id="intervalSeconds" type="number" min="60" step="60" />
+        <button type="button" class="ghost" id="copyInterval">Copy</button>
+        <button type="button" class="ghost" id="pasteInterval">Paste</button>
+      </div>
+      <div class="hint">Website usage is recorded only after 60 seconds or more.</div>
+
+      <button type="submit">Save</button>
+      <button type="button" class="ghost" id="syncNow">Sync Now</button>
+      <div class="status" id="status"></div>
+    </form>
+
+    <script src="options.js"></script>
+  </body>
+</html>

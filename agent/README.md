@@ -40,3 +40,14 @@ or on Windows:
 ```
 
 The agent registers the device, then sends heartbeat requests to the backend every 30 seconds.
+
+## Autostart (Packaged Agent)
+
+When running the packaged binary (`agent/dist/...`) and registration succeeds once, the agent now:
+
+- saves credentials locally in `~/.focusflow/agent_config.json`
+- auto-installs background autostart:
+  - macOS: LaunchAgent (`com.focusflow.agent`)
+  - Windows: Task Scheduler task (`FocusFlowAgent`)
+
+So after first successful run, users can close terminal and the agent will start automatically on login.

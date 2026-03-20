@@ -2,20 +2,29 @@ from flask import Blueprint, g
 
 from controllers.auth_controller import (
     agent_heartbeat,
+    add_website,
     dashboard,
     focus_session_active,
     focus_session_start,
     focus_session_stop,
     forgot_password,
+    get_websites,
+    get_site_category_rules,
+    get_agent_block_rules,
+    get_primary_device_credentials,
     get_device_invite_details,
     get_device_invite_status,
     get_google_config,
+    get_extension_bootstrap,
     google_auth,
+    log_usage,
     login,
     register_agent,
+    remove_website,
     reset_password,
     send_device_invite,
     signup,
+    update_site_category_rule,
 )
 from middleware.jwt_middleware import token_required
 
@@ -79,10 +88,61 @@ def agent_heartbeat_route():
     return agent_heartbeat()
 
 
+@auth_bp.route("/api/agent/rules", methods=["POST"])
+def agent_rules_route():
+    return get_agent_block_rules()
+
+
+@auth_bp.route("/api/usage/log", methods=["POST"])
+def log_usage_route():
+    return log_usage()
+
+
 @auth_bp.route("/api/dashboard", methods=["GET"])
 @token_required
 def dashboard_route():
     return dashboard(g.current_user)
+
+
+@auth_bp.route("/api/devices/primary-credentials", methods=["GET"])
+@token_required
+def primary_device_credentials_route():
+    return get_primary_device_credentials(g.current_user)
+
+
+@auth_bp.route("/api/extension/bootstrap", methods=["GET"])
+def extension_bootstrap_route():
+    return get_extension_bootstrap()
+
+
+@auth_bp.route("/get_websites", methods=["GET"])
+@token_required
+def get_websites_route():
+    return get_websites(g.current_user)
+
+
+@auth_bp.route("/add_website", methods=["POST"])
+@token_required
+def add_website_route():
+    return add_website(g.current_user)
+
+
+@auth_bp.route("/remove_website/<int:site_id>", methods=["DELETE"])
+@token_required
+def remove_website_route(site_id):
+    return remove_website(g.current_user, site_id)
+
+
+@auth_bp.route("/site_category_rules", methods=["GET"])
+@token_required
+def site_category_rules_route():
+    return get_site_category_rules(g.current_user)
+
+
+@auth_bp.route("/site_category_rules", methods=["POST"])
+@token_required
+def update_site_category_rules_route():
+    return update_site_category_rule(g.current_user)
 
 
 @auth_bp.route("/api/focus-sessions/active", methods=["GET"])

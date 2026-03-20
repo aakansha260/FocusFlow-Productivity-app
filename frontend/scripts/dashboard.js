@@ -1,4 +1,5 @@
 const TOKEN_STORAGE_KEY = "focusflow_token";
+const DEVICE_STORAGE_KEY = "focusflow_device_id";
 
 const BASE_URL =
   window.location.protocol === "file:"
@@ -6,6 +7,7 @@ const BASE_URL =
     : window.location.origin;
 
 const DASHBOARD_ENDPOINT = `${BASE_URL}/api/dashboard`;
+const DEVICE_CREDENTIALS_ENDPOINT = `${BASE_URL}/api/devices/primary-credentials`;
 const LOCAL_SIGNUP_PAGE = "pages/signup.html";
 const LOCAL_ADD_DEVICE_PAGE = "pages/add-device.html";
 const DONUT_CIRCUMFERENCE = 2 * Math.PI * 80;
@@ -16,6 +18,20 @@ function getToken() {
     sessionStorage.getItem(TOKEN_STORAGE_KEY) ||
     ""
   );
+}
+
+function getStoredDeviceId() {
+  const raw = localStorage.getItem(DEVICE_STORAGE_KEY);
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function setStoredDeviceId(deviceId) {
+  if (deviceId) {
+    localStorage.setItem(DEVICE_STORAGE_KEY, String(deviceId));
+  } else {
+    localStorage.removeItem(DEVICE_STORAGE_KEY);
+  }
 }
 
 function clearSession() {
@@ -35,7 +51,7 @@ function setText(id, value) {
 }
 
 function formatMinutes(totalMinutes) {
-  const minutes = Math.max(0, Math.round(Number(totalMinutes) || 0));
+  const minutes = Math.max(0, Math.floor(Number(totalMinutes) || 0));
   const hours = Math.floor(minutes / 60);
   const remainder = minutes % 60;
 
@@ -160,6 +176,7 @@ function updateAnalytics(data) {
   setText("focusSessions", String(focusSessions));
   setText("currentStreak", `${streak} Day${streak === 1 ? "" : "s"}`);
   setText("efficiencyScore", `${Math.round(efficiency)}%`);
+  // Focus vs distraction cards should only show completed minutes.
   setText("productiveTimeValue", formatMinutes(productive));
   setText("distractionTimeValue", formatMinutes(distraction));
   setText("focusVsDistractionPercent", `${focusPercent}%`);
@@ -179,7 +196,91 @@ function updateAnalytics(data) {
   }
 }
 
-async function loadProfile() {
+function setupDeviceSelect(devices, selectedId) {
+  const select = getElement("deviceSelect");
+  if (!select) {
+    return;
+  }
+
+  const deviceList = Array.isArray(devices) ? devices : [];
+  select.innerHTML = deviceList.length
+    ? deviceList
+        .map(
+          (device) =>
+            `<option value="${device.id}">${device.name || `Device ${device.id}`}</option>`
+        )
+        .join("")
+    : "<option value=\"\">No devices</option>";
+
+  if (selectedId) {
+    select.value = String(selectedId);
+    setStoredDeviceId(selectedId);
+  }
+
+  if (!select.dataset.bound) {
+    select.addEventListener("change", () => {
+      const nextId = Number(select.value);
+      if (!Number.isFinite(nextId)) {
+        return;
+      }
+      setStoredDeviceId(nextId);
+      loadProfile(nextId);
+    });
+    select.dataset.bound = "true";
+  }
+}
+
+function setChromeStatus(message) {
+  const status = getElement("chromeConnectStatus");
+  if (status) {
+    status.textContent = message || "";
+  }
+}
+
+async function loadChromeCredentials() {
+  try {
+    const data = await fetchJSON(DEVICE_CREDENTIALS_ENDPOINT, { method: "GET" });
+    if (!data || !data.device) {
+      return;
+    }
+    setText("chromeDeviceId", data.device.id || "--");
+    setText("chromeAgentKey", data.device.agentKey || "--");
+  } catch (error) {
+    setChromeStatus(error?.message || "Unable to load device credentials.");
+  }
+}
+
+function copyTextFromElement(id) {
+  const el = getElement(id);
+  if (!el) {
+    return;
+  }
+  const value = el.textContent || "";
+  if (!value || value === "--") {
+    return;
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(value).then(
+      () => setChromeStatus("Copied."),
+      () => setChromeStatus("Copy failed. Click the value and press Cmd+C.")
+    );
+    return;
+  }
+  const temp = document.createElement("input");
+  temp.value = value;
+  document.body.appendChild(temp);
+  temp.select();
+  try {
+    document.execCommand("copy");
+    setChromeStatus("Copied.");
+  } catch {
+    setChromeStatus("Copy failed. Click the value and press Cmd+C.");
+  } finally {
+    document.body.removeChild(temp);
+  }
+}
+
+async function loadProfile(deviceId = null) {
   const token = getToken();
   if (!token) {
     window.location.href = window.location.protocol === "file:" ? LOCAL_SIGNUP_PAGE : "/";
@@ -187,8 +288,13 @@ async function loadProfile() {
   }
 
   try {
-    const response = await fetch(DASHBOARD_ENDPOINT, {
+    const cacheBuster = Date.now();
+    const url = deviceId
+      ? `${DASHBOARD_ENDPOINT}?deviceId=${encodeURIComponent(deviceId)}&ts=${cacheBuster}`
+      : `${DASHBOARD_ENDPOINT}?ts=${cacheBuster}`;
+    const response = await fetch(url, {
       method: "GET",
+      cache: "no-store",
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -206,14 +312,20 @@ async function loadProfile() {
     }
 
     setText("welcomeHeading", `Welcome back${data.user.name ? `, ${data.user.name}` : ""}`);
-    setText("welcomeText", data.devices?.length
+    const deviceSummary = data.devices?.length
       ? `You have ${data.devices.length} connected device${data.devices.length === 1 ? "" : "s"} in your workspace.`
-      : data.message || "");
+      : (data.message || "");
+    const activeDeviceText = data.activeDevice?.name
+      ? ` Active device: ${data.activeDevice.name}.`
+      : "";
+    setText("welcomeText", `${deviceSummary}${activeDeviceText}`.trim());
     setText("userName", data.user.name || "Not set");
     setText("userEmail", data.user.email || "");
     setText("userProvider", data.user.google_id ? "google" : "email/password");
     setText("deviceCount", String(data.devices?.length || 0));
+    setupDeviceSelect(data.devices, data.selectedDeviceId || data.activeDevice?.id);
     updateAnalytics(data);
+    loadChromeCredentials();
   } catch (error) {
     clearSession();
     window.location.href = window.location.protocol === "file:" ? LOCAL_SIGNUP_PAGE : "/";
@@ -228,4 +340,14 @@ if (logoutButton) {
   });
 }
 
-loadProfile();
+loadProfile(getStoredDeviceId());
+
+const copyDeviceButton = getElement("copyDeviceId");
+if (copyDeviceButton) {
+  copyDeviceButton.addEventListener("click", () => copyTextFromElement("chromeDeviceId"));
+}
+
+const copyAgentButton = getElement("copyAgentKey");
+if (copyAgentButton) {
+  copyAgentButton.addEventListener("click", () => copyTextFromElement("chromeAgentKey"));
+}

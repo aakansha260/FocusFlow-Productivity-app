@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "FocusFlow Site Logger",
+  "version": "0.1.0",
+  "description": "Logs active tab domain usage to FocusFlow.",
+  "permissions": ["tabs", "storage", "alarms", "declarativeNetRequest"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "service_worker.js"
+  },
+  "options_page": "options.html",
+  "icons": {}
+}

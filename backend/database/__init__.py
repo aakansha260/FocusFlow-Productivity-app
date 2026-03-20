@@ -1,3 +1,3 @@
-from .db_connection import create_users_table, get_db_connection
+from .db_connection import get_db_connection, init_schema_if_missing
 
-__all__ = ["create_users_table", "get_db_connection"]
+__all__ = ["get_db_connection", "init_schema_if_missing"]

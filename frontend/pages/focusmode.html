@@ -92,7 +92,7 @@
 <h2 class="text-xl font-bold">Focus Session</h2>
 </div>
 <div class="flex items-center gap-3 px-4 py-2 rounded-full dark:bg-slate-800 shadow-sm border border-mauve/30 bg-white/60"><p class="text-text-light dark:text-slate-300 text-sm font-medium">Today's Focus</p>
-<p class="text-2xl font-bold text-text-dark" id="todayFocusMinutesHeader">125 mins</p></div>
+<p class="text-2xl font-bold text-text-dark" id="todayFocusMinutesHeader">0 mins</p></div>
 </header>
 <div class="p-6 md:p-12 grid grid-cols-1 lg:grid-cols-12 gap-12 max-w-7xl mx-auto w-full">
 <!-- Center Focus Card -->
@@ -108,31 +108,31 @@
 <circle cx="128" cy="128" fill="transparent" r="110" stroke="url(#purpleGradient)" stroke-dasharray="691" stroke-dashoffset="172" stroke-linecap="round" stroke-width="8"></circle>
 </svg>
 <div class="absolute flex flex-col items-center">
-<span class="text-5xl font-bold tracking-tight" id="focusTimer">23:45</span>
+<span class="text-5xl font-bold tracking-tight" id="focusTimer">0m</span>
 <span class="text-text-light dark:text-slate-400 text-sm uppercase tracking-widest mt-1">Elapsed</span>
 </div>
 </div>
 <div class="flex flex-col gap-2 mb-8">
 <h3 class="text-lg font-semibold text-text-dark dark:text-slate-200 italic">"Deep work builds extraordinary results."</h3>
-<p class="text-text-light dark:text-slate-400">Session started at <span class="font-bold" id="focusStartTime">09:00 AM</span></p>
+<p class="text-text-light dark:text-slate-400">Session started at <span class="font-bold" id="focusStartTime">--:--</span></p>
 </div>
 <button class="hover:opacity-90 font-bold py-4 px-10 rounded-full transition-all flex items-center gap-2 shadow-lg shadow-mauve/40" style="background: linear-gradient(135deg, #E7C6FF, #F3CEFF); color: #4A4458;" id="focusToggleButton">
-<span class="material-symbols-outlined" id="focusToggleIcon">stop_circle</span>
-                        Stop Focus Session
+<span class="material-symbols-outlined" id="focusToggleIcon">play_circle</span>
+                        Start Focus Session
                     </button>
 </div>
 <!-- Focus Stats Row -->
 <div class="grid grid-cols-1 md:grid-cols-3 gap-6"><div class="bg-mauve-gradient p-6 rounded-xl shadow-lg shadow-mauve/20">
 <p class="text-text-dark/70 text-sm font-medium">Today's Focus</p>
-<p class="text-2xl font-bold text-text-dark" id="todayFocusMinutesCard">125 mins</p>
+<p class="text-2xl font-bold text-text-dark" id="todayFocusMinutesCard">0 mins</p>
 </div>
 <div class="bg-mauve-gradient p-6 rounded-xl shadow-lg shadow-mauve/20">
 <p class="text-text-dark/70 text-sm font-medium">Average Daily</p>
-<p class="text-2xl font-bold text-text-dark" id="averageDailyMinutes">98 mins</p>
+<p class="text-2xl font-bold text-text-dark" id="averageDailyMinutes">0 mins</p>
 </div>
 <div class="bg-mauve-gradient p-6 rounded-xl shadow-lg shadow-mauve/20">
 <p class="text-text-dark/70 text-sm font-medium">Weekly Total</p>
-<p class="text-2xl font-bold text-text-dark" id="weeklyTotalMinutes">14.2 hrs</p>
+<p class="text-2xl font-bold text-text-dark" id="weeklyTotalMinutes">0 mins</p>
 </div></div>
 <!-- History Table -->
 <div class="bg-white/60 dark:bg-slate-900 rounded-lg p-8 shadow-md border border-white/40 dark:border-slate-800 flex flex-col items-center text-center shadow-mauve/10">

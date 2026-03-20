@@ -31,7 +31,7 @@ def load_env_file():
 
 load_env_file()
 
-from database.db_connection import create_users_table
+from database.db_connection import init_schema_if_missing
 from routes.auth_routes import auth_bp
 
 
@@ -75,7 +75,7 @@ def create_app():
     app.config["GOOGLE_CLIENT_ID"] = os.environ.get("GOOGLE_CLIENT_ID", "")
 
     CORS(app)
-    create_users_table()
+    init_schema_if_missing()
     app.register_blueprint(auth_bp)
 
     @app.route("/")
@@ -116,7 +116,7 @@ def create_app():
 
     @app.route("/analytics")
     def analytics_page():
-        return send_from_directory(app.static_folder, "pages/analytics copy.html")
+        return send_from_directory(app.static_folder, "pages/analytics.html")
 
     @app.route("/downloads/focusflow-agent.py")
     def download_agent():
@@ -125,6 +125,17 @@ def create_app():
             "focusflow_agent.py",
             as_attachment=True,
             download_name="focusflow-agent.py",
+        )
+
+    @app.route("/downloads/chrome-extension")
+    def download_chrome_extension():
+        extension_zip = BASE_DIR / "chrome_extension.zip"
+        if not extension_zip.exists():
+            abort(404)
+        return send_file(
+            extension_zip,
+            as_attachment=True,
+            download_name="focusflow-chrome-extension.zip",
         )
 
     @app.route("/downloads/focusflow-agent/macos")

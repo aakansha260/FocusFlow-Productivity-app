@@ -14,6 +14,8 @@ const LOCAL_ADD_DEVICE_PAGE = "pages/add-device.html";
 
 let activeSession = null;
 let timerInterval = null;
+let refreshInterval = null;
+let refreshInFlight = false;
 
 function getToken() {
   return (
@@ -132,6 +134,22 @@ function clearTimer() {
   }
 }
 
+function clearRefreshInterval() {
+  if (refreshInterval) {
+    clearInterval(refreshInterval);
+    refreshInterval = null;
+  }
+}
+
+function scheduleRefresh(isActive) {
+  clearRefreshInterval();
+  if (isActive) {
+    refreshInterval = setInterval(() => {
+      refreshState();
+    }, 30000);
+  }
+}
+
 function startTimer(startTime) {
   clearTimer();
   const startMs = parseTimestamp(startTime).getTime();
@@ -150,34 +168,63 @@ function startTimer(startTime) {
 }
 
 async function refreshState() {
-  const data = await fetchJSON(FOCUS_ACTIVE_ENDPOINT, { method: "GET" });
-  if (!data) {
+  if (refreshInFlight) {
     return;
   }
+  refreshInFlight = true;
+  try {
+    const data = await fetchJSON(FOCUS_ACTIVE_ENDPOINT, { method: "GET" });
+    if (!data) {
+      return;
+    }
 
-  updateTodayFocus(data.today_minutes || 0);
+    updateTodayFocus(Number(data.today_minutes) || 0);
 
-  if (data.active && data.session) {
-    activeSession = data.session;
-    setButtonState(true);
-    setText("focusStartTime", formatTimeOfDay(activeSession.start_time));
-    startTimer(activeSession.start_time);
-  } else {
-    activeSession = null;
-    setButtonState(false);
+    if (data.active && data.session) {
+      activeSession = data.session;
+      setButtonState(true);
+      setText("focusStartTime", formatTimeOfDay(activeSession.start_time));
+      startTimer(activeSession.start_time);
+      scheduleRefresh(true);
+    } else {
+      activeSession = null;
+      setButtonState(false);
+      setText("focusStartTime", "--:--");
+      setText("focusTimer", "0m");
+      clearTimer();
+      scheduleRefresh(false);
+    }
+
+    const dashboard = await fetchJSON(DASHBOARD_ENDPOINT, { method: "GET" });
+    if (dashboard) {
+      const weeklyTotal = Array.isArray(dashboard.focus_trend)
+        ? dashboard.focus_trend.reduce((sum, day) => sum + (Number(day.time) || 0), 0)
+        : 0;
+      const averageDaily = weeklyTotal / 7;
+      setText("weeklyTotalMinutes", formatMinutesSummary(weeklyTotal));
+      setText("averageDailyMinutes", formatMinutesSummary(averageDaily));
+    }
+  } catch (error) {
+    const message = (error?.message || "Unable to load focus session").toLowerCase();
+    updateTodayFocus(0);
     setText("focusStartTime", "--:--");
     setText("focusTimer", "0m");
+    setText("weeklyTotalMinutes", "0 mins");
+    setText("averageDailyMinutes", "0 mins");
+    setButtonState(false);
     clearTimer();
-  }
+    scheduleRefresh(false);
 
-  const dashboard = await fetchJSON(DASHBOARD_ENDPOINT, { method: "GET" });
-  if (dashboard) {
-    const weeklyTotal = Array.isArray(dashboard.focus_trend)
-      ? dashboard.focus_trend.reduce((sum, day) => sum + (Number(day.time) || 0), 0)
-      : 0;
-    const averageDaily = weeklyTotal / 7;
-    setText("weeklyTotalMinutes", formatMinutesSummary(weeklyTotal));
-    setText("averageDailyMinutes", formatMinutesSummary(averageDaily));
+    if (message.includes("device")) {
+      window.location.href =
+        window.location.protocol === "file:" ? LOCAL_ADD_DEVICE_PAGE : "/add-device";
+      return;
+    }
+    if (message.includes("token") || message.includes("unauthorized")) {
+      window.location.href = window.location.protocol === "file:" ? LOCAL_SIGNUP_PAGE : "/";
+    }
+  } finally {
+    refreshInFlight = false;
   }
 }
 

@@ -15,7 +15,7 @@
     <div class="nav-item"><i data-lucide="layout-dashboard"></i>Dashboard</div>
     <div class="nav-item active"><i data-lucide="plus-circle"></i>Add Device</div>
     <div class="nav-item"><i data-lucide="monitor"></i>Devices</div>
-    <div class="nav-item"><i data-lucide="bar-chart-3"></i>Analytics</div>
+    <a class="nav-item" href="/analytics"><i data-lucide="bar-chart-3"></i>Analytics</a>
     <div class="nav-item"><i data-lucide="settings"></i>Settings</div>
 </div>
 
@@ -70,6 +70,15 @@
                 <p class="invite-link-title">Local invite link</p>
                 <p class="invite-link-text">Shown only during local development if email delivery is unavailable.</p>
                 <a id="inviteLink" href="#"></a>
+            </div>
+
+            <div id="downloadBox" class="invite-link-box hidden">
+                <p class="invite-link-title">Download Agent (No Commands Needed)</p>
+                <p class="invite-link-text">Pick the correct installer for your device. Open it to finish setup.</p>
+                <div class="download-links">
+                    <a id="downloadMac" href="#" class="download-link">Download macOS Agent</a>
+                    <a id="downloadWindows" href="#" class="download-link">Download Windows Agent</a>
+                </div>
             </div>
 
             <div class="secondary-actions">

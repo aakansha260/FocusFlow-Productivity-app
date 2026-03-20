@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Focus Flow - Website Control Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Inter', sans-serif;
+            background: linear-gradient(180deg, #ECFDF3 0%, #FFFFFF 100%);
+            min-height: 100vh;
+            color: #1a1a1a;
+            line-height: 1.6;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 240px;
+            min-height: 100vh;
+            padding: 40px 16px;
+            background: #F7FEF9;
+            border-right: 1px solid rgba(34, 197, 94, 0.25);
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-family: 'Pacifico', cursive;
+            font-size: 30px;
+            margin-bottom: 50px;
+            background: linear-gradient(90deg, #22c55e, #86efac);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-item {
+            padding: 14px 22px;
+            margin: 6px 0;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 15px;
+            color: #4a7c59;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-decoration: none;
+        }
+
+        .nav-item svg {
+            width: 15px;
+            height: 15px;
+            stroke: #4a7c59;
+            transition: 0.25s ease;
+        }
+
+        .nav-item:hover {
+            background: rgba(34, 197, 94, 0.14);
+            color: #15803d;
+        }
+
+        .nav-item:hover svg {
+            stroke: #15803d;
+        }
+
+        .nav-item.active {
+            background: rgba(34, 197, 94, 0.22);
+            color: #166534;
+            font-weight: 600;
+        }
+
+        .nav-item.active svg {
+            stroke: #166534;
+        }
+
+        .main-content {
+            flex: 1;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 28px 18px;
+        }
+
+        .container::after {
+            content: "";
+            position: fixed;
+            bottom: 0;
+            left: 240px;
+            right: 0;
+            height: 70px;
+            pointer-events: none;
+            background: linear-gradient(
+                to bottom,
+                rgba(255,255,255,0),
+                rgba(255,255,255,0.95)
+            );
+            z-index: 5;
+        }
+
+        /* Header Section */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #1a1a1a;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 400;
+            background: linear-gradient(90deg, #22c55e, #86efac);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Overview Cards */
+        .overview-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .overview-card {
+            background: white;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 12px 28px rgba(22, 101, 52, 0.10);
+            text-align: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .overview-card:nth-child(1) {
+            background: linear-gradient(180deg, #C8E0FF 0%, #E3EFFF 62%, #FFFFFF 100%);
+        }
+
+        .overview-card:nth-child(2) {
+            background: linear-gradient(180deg, #F8DE83 0%, #FDEDBF 62%, #FFFFFF 100%);
+        }
+
+        .overview-card:nth-child(3) {
+            background: linear-gradient(180deg, #C7F0D6 0%, #E1F7EA 62%, #FFFFFF 100%);
+        }
+
+        .overview-card:nth-child(4) {
+            background: linear-gradient(180deg, #F4C9E0 0%, #F9E4EF 62%, #FFFFFF 100%);
+        }
+
+        .overview-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 34px rgba(22, 101, 52, 0.14);
+        }
+
+        .overview-card-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 6px;
+        }
+
+        .overview-card-label {
+            font-size: 0.85rem;
+            color: #999;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Section Card Container */
+        .section {
+            background: white;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05), 0 0 28px rgba(34, 197, 94, 0.22);
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            margin-bottom: 18px;
+            background: linear-gradient(90deg, #22c55e, #86efac);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .rules-layout {
+            display: grid;
+            gap: 24px;
+        }
+
+        .section-subtitle {
+            font-size: 0.92rem;
+            color: #6b7280;
+            margin-top: -10px;
+            margin-bottom: 18px;
+        }
+
+        .scroll-hint {
+            position: fixed;
+            left: 50%;
+            bottom: 26px;
+            transform: translateX(-50%);
+            z-index: 20;
+            text-align: center;
+            font-size: 14px;
+            color: #6b7280;
+            margin: 0;
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(209, 213, 219, 0.9);
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+            backdrop-filter: blur(8px);
+            animation: scrollBounce 1.6s infinite;
+            font-weight: 600;
+        }
+
+        .scroll-hint.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        @keyframes scrollBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(4px); }
+        }
+
+        /* Category Rules Section */
+        .category-rules-grid {
+            display: grid;
+            gap: 16px;
+        }
+
+        .category-rule {
+            display: grid;
+            gap: 14px;
+            padding: 16px;
+            background: linear-gradient(180deg, #f7fff9 0%, #f4fbf6 100%);
+            border: 1px solid #cdeed8;
+            border-radius: 14px;
+            transition: background 0.2s, border-color 0.2s, transform 0.2s;
+        }
+
+        .category-rule:hover {
+            background: linear-gradient(180deg, #f2fcf4 0%, #eef8f1 100%);
+            border-color: #9fddb6;
+            transform: translateY(-1px);
+        }
+
+        .category-rule-top {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: start;
+            gap: 16px;
+        }
+
+        .category-meta {
+            min-width: 0;
+        }
+
+        .category-name {
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+
+        .category-summary {
+            font-size: 0.84rem;
+            color: #6b7280;
+        }
+
+        .category-insights {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-top: 2px;
+        }
+
+        .category-stat-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .category-stat {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 10px;
+            border-radius: 999px;
+            background: #ffffff;
+            border: 1px solid rgba(34, 197, 94, 0.28);
+            box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.06), 0 0 10px rgba(34, 197, 94, 0.08);
+            font-size: 0.84rem;
+            color: #374151;
+        }
+
+        .category-stat-label {
+            font-weight: 500;
+        }
+
+        .category-view-btn {
+            border: none;
+            background: transparent;
+            color: #15803d;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 6px 0;
+        }
+
+        .category-view-btn:hover {
+            color: #166534;
+        }
+
+        .category-app-panel {
+            display: grid;
+            gap: 12px;
+            padding-top: 4px;
+        }
+
+        .category-app-filters {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .category-app-filter-btn {
+            padding: 7px 12px;
+            border: 1px solid #cae9d4;
+            background: #ffffff;
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #6b7280;
+            transition: all 0.2s;
+        }
+
+        .category-app-filter-btn:hover {
+            border-color: #8fd0a9;
+            color: #166534;
+        }
+
+        .category-app-filter-btn.active {
+            border-color: rgba(34, 197, 94, 0.42);
+            background: rgba(240, 253, 244, 0.95);
+            color: #166534;
+            box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.08);
+        }
+
+        .category-app-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-top: 4px;
+        }
+
+        .category-app-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 999px;
+            background: #ffffff;
+            border: 1px solid #d8ecdf;
+            font-size: 0.84rem;
+            color: #374151;
+            cursor: pointer;
+        }
+
+        .category-app-chip-name {
+            font-weight: 500;
+        }
+
+        .category-empty {
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: #ffffff;
+            border: 1px dashed #d7e7dd;
+            color: #6b7280;
+            font-size: 0.85rem;
+        }
+
+        .category-toggle {
+            display: inline-flex;
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 999px;
+            padding: 3px;
+            gap: 4px;
+            justify-self: end;
+        }
+
+        .category-toggle-btn {
+            border: none;
+            background: transparent;
+            color: #666;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .category-toggle-btn:hover {
+            background: #f5f5f5;
+        }
+
+        .category-toggle-btn.active.allow {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .category-toggle-btn.active.block {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .individual-rules {
+            border-top: 1px solid #d9efe1;
+            padding-top: 8px;
+        }
+
+        .individual-rules-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 10px 0 4px;
+            flex-wrap: wrap;
+        }
+
+        .individual-rules-meta {
+            min-width: 0;
+        }
+
+        .individual-rules-title {
+            font-size: 1.08rem;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+
+        .individual-rules-summary {
+            font-size: 0.95rem;
+            color: #6b7280;
+        }
+
+        .individual-rules-toggle {
+            border: none;
+            background: transparent;
+            color: #15803d;
+            font-size: 0.98rem;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 6px 0;
+        }
+
+        .individual-rules-toggle:hover {
+            color: #166534;
+        }
+
+        .individual-rules-panel {
+            padding-top: 14px;
+        }
+
+        /* Website Rules Section */
+        .website-controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px 14px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #22c55e;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.12);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .filter-btn {
+            padding: 8px 12px;
+            border: 1px solid #e0e0e0;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .filter-btn:hover {
+            border-color: #d0d0d0;
+            background: #f8f8f8;
+        }
+
+        .filter-btn.active {
+            background: #1a1a1a;
+            color: white;
+            border-color: #1a1a1a;
+        }
+
+        .add-website-btn {
+            padding: 9px 14px;
+            background: #1a1a1a;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .add-website-btn:hover {
+            background: #333;
+            transform: translateY(-1px);
+        }
+
+        /* Websites Table */
+        .websites-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .websites-table th,
+        .websites-table td {
+            width: 33.33%;
+        }
+
+        .websites-table thead {
+            border-bottom: 2px solid #e8e8e8;
+        }
+
+        .websites-table th {
+            text-align: left;
+            padding: 10px 10px;
+            font-weight: 600;
+            color: #999;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        .websites-table tbody tr {
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.2s;
+            cursor: pointer;
+        }
+
+        .websites-table tbody tr:hover {
+            background: #fafafa;
+        }
+
+        .websites-table td {
+            padding: 12px 10px;
+            color: #1a1a1a;
+            font-size: 0.92rem;
+        }
+
+        .websites-table th:nth-child(2),
+        .websites-table td:nth-child(2) {
+            text-align: center;
+        }
+
+        .websites-table th:nth-child(3),
+        .websites-table td:nth-child(3) {
+            text-align: right;
+        }
+
+        .websites-table th:nth-child(3) {
+            padding-right: 24px;
+        }
+
+        .website-name {
+            font-weight: 500;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-align: center;
+            min-width: 70px;
+        }
+
+        .badge.block {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .badge.allow {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .badge.timer {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge.productive {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge.unproductive {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .badge.neutral {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 450px;
+            width: 90%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 24px;
+            color: #1a1a1a;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #1a1a1a;
+            font-size: 0.95rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #22c55e;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.12);
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-top: 12px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .radio-option input[type="radio"] {
+            cursor: pointer;
+            accent-color: #1a1a1a;
+        }
+
+        .radio-option label {
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .classification-note {
+            margin-top: -10px;
+            margin-bottom: 20px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #f0fdf4;
+            color: #166534;
+            font-size: 0.86rem;
+            line-height: 1.4;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 32px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-cancel {
+            background: #f0f0f0;
+            color: #1a1a1a;
+        }
+
+        .btn-cancel:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-save {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        .btn-save:hover {
+            background: #333;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+        }
+
+        .empty-state-text {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            body {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-height: auto;
+                padding: 20px 16px;
+                border-right: none;
+                border-bottom: 1px solid rgba(34, 197, 94, 0.25);
+            }
+
+            .logo {
+                margin-bottom: 20px;
+                font-size: 26px;
+            }
+
+            .nav-item {
+                padding: 12px 14px;
+                margin: 4px 0;
+            }
+
+            .container {
+                padding: 24px 16px;
+            }
+
+            .container::after {
+                left: 0;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .header p {
+                font-size: 1rem;
+            }
+
+            .overview-section {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 16px;
+                margin-bottom: 32px;
+            }
+
+            .overview-card {
+                padding: 20px;
+            }
+
+            .overview-card-value {
+                font-size: 2.2rem;
+            }
+
+            .section {
+                padding: 20px;
+                margin-bottom: 24px;
+            }
+
+            .section-title {
+                font-size: 1.2rem;
+                margin-bottom: 20px;
+            }
+
+            .category-rule-top {
+                grid-template-columns: 1fr;
+            }
+
+            .category-toggle {
+                justify-self: start;
+            }
+
+            .website-controls {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .search-input {
+                width: 100%;
+            }
+
+            .filter-buttons {
+                width: 100%;
+                overflow-x: auto;
+                flex-wrap: nowrap;
+            }
+
+            .add-website-btn {
+                width: 100%;
+            }
+
+            .modal-content {
+                padding: 24px;
+            }
+
+            .scroll-hint {
+                left: 50%;
+                bottom: 16px;
+                transform: translateX(-50%);
+                font-size: 13px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.6rem;
+            }
+
+            .overview-section {
+                grid-template-columns: 1fr;
+            }
+
+            .websites-table {
+                font-size: 0.9rem;
+            }
+
+            .websites-table th,
+            .websites-table td {
+                padding: 12px 8px;
+            }
+
+            .badge {
+                min-width: 60px;
+                padding: 4px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">FocusFlow</div>
+        <a class="nav-item" href="/dashboard"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+        <a class="nav-item" href="/add-device"><i data-lucide="plus-circle"></i>Add Device</a>
+        <a class="nav-item" href="/add-device"><i data-lucide="monitor"></i>Devices</a>
+        <a class="nav-item active" href="/web-rules"><i data-lucide="shield-check"></i>Website Control</a>
+        <a class="nav-item" href="/analytics"><i data-lucide="bar-chart-3"></i>Analytics</a>
+        <a class="nav-item" href="/dashboard"><i data-lucide="settings"></i>Settings</a>
+    </div>
+
+    <div class="main-content">
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Website Control</h1>
+            <p>Manage which websites are allowed, blocked, or limited on this device</p>
+        </div>
+
+        <!-- Overview Section -->
+        <div class="overview-section">
+            <div class="overview-card">
+                <div class="overview-card-value" id="blockedCount">4</div>
+                <div class="overview-card-label">Blocked Websites</div>
+            </div>
+            <div class="overview-card">
+                <div class="overview-card-value" id="allowedCount">15</div>
+                <div class="overview-card-label">Allowed Websites</div>
+            </div>
+            <div class="overview-card">
+                <div class="overview-card-value" id="timedCount">2</div>
+                <div class="overview-card-label">Timed Websites</div>
+            </div>
+            <div class="overview-card">
+                <div class="overview-card-value" id="totalCount">21</div>
+                <div class="overview-card-label">Total Websites</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2 class="section-title">Category & Individual Blocking</h2>
+            <p class="section-subtitle">Block an entire website category or manage websites one by one from the same card. Each category shows the websites inside it.</p>
+
+            <div class="rules-layout">
+                <div class="category-rules-grid" id="categoryRules">
+                    <!-- Populated by JavaScript -->
+                </div>
+
+                <div class="scroll-hint">
+                    ↓ Scroll to see individual website rules
+                </div>
+
+                <div class="individual-rules">
+                    <div class="individual-rules-header">
+                        <div class="individual-rules-meta">
+                            <div class="individual-rules-title">Individual Website Rules</div>
+                            <div class="individual-rules-summary" id="individualRulesSummary">Search, filter, and edit websites only when you need to.</div>
+                        </div>
+                        <button type="button" class="individual-rules-toggle" id="individualRulesToggle">Manage websites</button>
+                    </div>
+
+                    <div class="individual-rules-panel" id="individualRulesPanel" style="display: none;">
+                        <div class="website-controls">
+                            <input 
+                                type="text" 
+                                class="search-input" 
+                                id="searchInput" 
+                                placeholder="Search websites..."
+                            >
+                            <div class="filter-buttons">
+                                <button class="filter-btn active" data-filter="all">All</button>
+                                <button class="filter-btn" data-filter="block">Blocked</button>
+                                <button class="filter-btn" data-filter="allow">Allowed</button>
+                            </div>
+                            <button class="add-website-btn" id="addAppBtn">+ Add Website</button>
+                        </div>
+
+                        <table class="websites-table">
+                            <thead>
+                                <tr>
+                                    <th>Website Name</th>
+                                    <th>Category</th>
+                                    <th>Rule</th>
+                                </tr>
+                            </thead>
+                            <tbody id="appsTableBody">
+                                <!-- Populated by JavaScript -->
+                            </tbody>
+                        </table>
+                        <div class="empty-state" id="emptyState" style="display: none;">
+                            <div class="empty-state-icon">📭</div>
+                            <div class="empty-state-text">No websites found</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- Add/Edit Website Modal -->
+    <div class="modal" id="appModal">
+        <div class="modal-content">
+            <div class="modal-header" id="modalTitle">Add Website</div>
+            
+            <div class="form-group">
+                <label class="form-label">Website URL</label>
+                <input
+                    type="url"
+                    class="form-input"
+                    id="websiteUrlInput"
+                    placeholder="https://example.com"
+                >
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Category</label>
+                <select class="form-input" id="appCategorySelect">
+                    <!-- Populated by JavaScript -->
+                </select>
+            </div>
+
+            <div class="form-group" id="customCategoryGroup" style="display: none;">
+                <label class="form-label">Custom Category</label>
+                <input
+                    type="text"
+                    class="form-input"
+                    id="customCategoryInput"
+                    placeholder="Enter category name"
+                >
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Classification</label>
+                <select class="form-input" id="appClassification">
+                    <option value="">Select classification...</option>
+                    <option value="productive">Productive</option>
+                    <option value="unproductive">Unproductive</option>
+                    <option value="neutral">Neutral</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Rule</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="ruleAllow" name="appRule" value="allow">
+                        <label for="ruleAllow">Allow</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="ruleBlock" name="appRule" value="block">
+                        <label for="ruleBlock">Block</label>
+                    </div>
+                </div>
+            </div>
+            <p class="classification-note">Classification affects usage stats. Categorize the website carefully before saving.</p>
+
+            <div class="modal-buttons">
+                <button class="btn-cancel" id="cancelBtn">Cancel</button>
+                <button class="btn-save" id="saveBtn">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const TOKEN_STORAGE_KEY = "focusflow_token";
+        const BASE_URL =
+            window.location.protocol === "file:"
+                ? "http://127.0.0.1:5000"
+                : window.location.origin;
+        const WEBSITES_ENDPOINT = `${BASE_URL}/get_websites`;
+        const ADD_WEBSITE_ENDPOINT = `${BASE_URL}/add_website`;
+        const CATEGORY_RULES_ENDPOINT = `${BASE_URL}/site_category_rules`;
+
+        const fallbackWebsites = [
+            { id: 1, name: 'instagram.com', category: 'Social Media', rule: 'block', classification: 'unproductive', timer: null },
+            { id: 2, name: 'youtube.com', category: 'Entertainment', rule: 'block', classification: 'unproductive', timer: null },
+            { id: 3, name: 'whatsapp.com', category: 'Messaging', rule: 'allow', classification: 'neutral', timer: null },
+            { id: 4, name: 'steam.com', category: 'Games', rule: 'block', classification: 'unproductive', timer: null },
+            { id: 5, name: 'twitter.com', category: 'Social Media', rule: 'block', classification: 'unproductive', timer: null },
+            { id: 6, name: 'github.com', category: 'Development', rule: 'allow', classification: 'productive', timer: null },
+            { id: 7, name: 'docs.google.com', category: 'Productivity', rule: 'allow', classification: 'productive', timer: null }
+        ];
+
+        let websites = [];
+        let categories = [];
+        const categoryRulesState = {};
+        const expandedCategories = {};
+        const categoryWebsiteFilters = {};
+        let isIndividualRulesOpen = false;
+        let currentFilter = 'all';
+        let currentSearchTerm = '';
+        let editingAppId = null;
+        let isLoadingWebsites = false;
+
+        // DOM Elements
+        const modal = document.getElementById('appModal');
+        const addAppBtn = document.getElementById('addAppBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        const appModal = document.getElementById('appModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const websiteUrlInput = document.getElementById('websiteUrlInput');
+        const appCategorySelect = document.getElementById('appCategorySelect');
+        const customCategoryGroup = document.getElementById('customCategoryGroup');
+        const customCategoryInput = document.getElementById('customCategoryInput');
+        const appClassification = document.getElementById('appClassification');
+        const appRuleRadios = document.querySelectorAll('input[name="appRule"]');
+        const searchInput = document.getElementById('searchInput');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const appsTableBody = document.getElementById('appsTableBody');
+        const emptyState = document.getElementById('emptyState');
+        const scrollHint = document.querySelector('.scroll-hint');
+        const individualRulesPanel = document.getElementById('individualRulesPanel');
+        const individualRulesToggle = document.getElementById('individualRulesToggle');
+        const individualRulesSummary = document.getElementById('individualRulesSummary');
+
+        function getToken() {
+            return (
+                localStorage.getItem(TOKEN_STORAGE_KEY) ||
+                sessionStorage.getItem(TOKEN_STORAGE_KEY) ||
+                ""
+            );
+        }
+
+        function normalizeWebsiteEntry(entry) {
+            const safeRule = entry.rule || 'allow';
+            const safeCategory = entry.category || 'Uncategorized';
+            return {
+                id: entry.id,
+                name: entry.name || entry.domain || '',
+                category: safeCategory,
+                rule: safeRule,
+                classification: entry.classification || getClassificationFromRule(safeRule),
+                timer: entry.timer || null
+            };
+        }
+
+        function ensureCategoryState(category) {
+            if (!categoryRulesState[category]) {
+                categoryRulesState[category] = 'allow';
+            }
+            if (expandedCategories[category] === undefined) {
+                expandedCategories[category] = false;
+            }
+            if (!categoryWebsiteFilters[category]) {
+                categoryWebsiteFilters[category] = 'all';
+            }
+        }
+
+        function syncCategoriesFromWebsites() {
+            const categorySet = new Set();
+            websites.forEach((site) => {
+                const normalizedCategory = site.category || 'Uncategorized';
+                site.category = normalizedCategory;
+                categorySet.add(normalizedCategory);
+                ensureCategoryState(normalizedCategory);
+            });
+            categories = Array.from(categorySet).sort((a, b) => a.localeCompare(b));
+        }
+
+        async function loadCategoryRules() {
+            try {
+                const token = getToken();
+                if (!token) {
+                    return;
+                }
+
+                const response = await fetch(CATEGORY_RULES_ENDPOINT, {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });
+
+                if (!response.ok) {
+                    return;
+                }
+
+                const data = await response.json();
+                if (!Array.isArray(data)) {
+                    return;
+                }
+
+                data.forEach((ruleEntry) => {
+                    const category = (ruleEntry.category || '').trim();
+                    const rule = (ruleEntry.rule || '').toLowerCase();
+                    if (!category || !['allow', 'block'].includes(rule)) {
+                        return;
+                    }
+                    categoryRulesState[category] = rule;
+                    ensureCategoryState(category);
+                });
+            } catch (error) {
+                // ignore loading errors
+            }
+        }
+
+        async function saveCategoryRule(category, rule) {
+            try {
+                const token = getToken();
+                if (!token) {
+                    alert('Please sign in again to update category rules.');
+                    return false;
+                }
+
+                const response = await fetch(CATEGORY_RULES_ENDPOINT, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ category, rule })
+                });
+
+                if (!response.ok) {
+                    const data = await response.json().catch(() => ({}));
+                    throw new Error(data.message || 'Failed to save category rule');
+                }
+                return true;
+            } catch (error) {
+                alert(error.message || 'Failed to save category rule');
+                return false;
+            }
+        }
+
+        async function seedDefaultsToServer() {
+            const token = getToken();
+            if (!token) {
+                return false;
+            }
+
+            for (const site of fallbackWebsites) {
+                const payload = {
+                    name: site.name,
+                    category: site.category,
+                    classification: site.classification || getClassificationFromRule(site.rule),
+                    rule: site.rule
+                };
+                try {
+                    await fetch(ADD_WEBSITE_ENDPOINT, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            Authorization: `Bearer ${token}`
+                        },
+                        body: JSON.stringify(payload)
+                    });
+                } catch (error) {
+                    // ignore seed errors
+                }
+            }
+            return true;
+        }
+
+        async function loadWebsites() {
+            if (isLoadingWebsites) return;
+            isLoadingWebsites = true;
+            try {
+                const token = getToken();
+                if (!token) {
+                    throw new Error("Missing auth token");
+                }
+
+                const response = await fetch(WEBSITES_ENDPOINT, {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error("Failed to load websites");
+                }
+
+                const data = await response.json();
+                websites = Array.isArray(data) ? data.map(normalizeWebsiteEntry) : [];
+                if (websites.length === 0) {
+                    const seeded = await seedDefaultsToServer();
+                    if (seeded) {
+                        return await loadWebsites();
+                    }
+                    websites = fallbackWebsites.map(normalizeWebsiteEntry);
+                }
+            } catch (error) {
+                websites = fallbackWebsites.map(normalizeWebsiteEntry);
+            } finally {
+                syncCategoriesFromWebsites();
+                await loadCategoryRules();
+                populateCategoryOptions();
+                renderCategoryRules();
+                renderAppsTable();
+                renderIndividualRulesPanel();
+                updateStats();
+                updateScrollHintVisibility();
+                isLoadingWebsites = false;
+            }
+        }
+
+        // Initialize
+        async function init() {
+            lucide.createIcons();
+            await loadWebsites();
+        }
+
+        function getClassificationFromRule(rule) {
+            if (rule === 'allow') return 'productive';
+            if (rule === 'block') return 'unproductive';
+            return 'neutral';
+        }
+
+        function formatClassification(classification) {
+            return classification.charAt(0).toUpperCase() + classification.slice(1);
+        }
+
+        function getWebsitesForCategory(category) {
+            return websites
+                .filter(website => website.category === category)
+                .slice()
+                .sort((a, b) => a.name.localeCompare(b.name));
+        }
+
+        function getCategoryStats(category) {
+            const websitesInCategory = getWebsitesForCategory(category);
+            return {
+                total: websitesInCategory.length,
+                blocked: websitesInCategory.filter(site => site.rule === 'block').length,
+                allowed: websitesInCategory.filter(site => site.rule === 'allow').length
+            };
+        }
+
+        function getFilteredWebsitesForCategory(category) {
+            const selectedFilter = categoryWebsiteFilters[category] || 'all';
+            const websitesInCategory = getWebsitesForCategory(category);
+
+            if (selectedFilter === 'all') {
+                return websitesInCategory;
+            }
+
+            return websitesInCategory.filter(site => site.rule === selectedFilter);
+        }
+
+        function populateCategoryOptions(selected = '') {
+            appCategorySelect.innerHTML = `
+                <option value="" disabled>Select category...</option>
+                <option value="__custom__">Add Custom Category</option>
+                ${categories.map(category => `<option value="${category}">${category}</option>`).join('')}
+            `;
+            appCategorySelect.value = selected;
+            if (!selected) {
+                appCategorySelect.selectedIndex = 0;
+            }
+        }
+
+        // Category Rules
+        function renderCategoryRules() {
+            const categoryRulesDiv = document.getElementById('categoryRules');
+            categoryRulesDiv.innerHTML = categories.map(cat => `
+                <div class="category-rule">
+                    <div class="category-rule-top">
+                        <div class="category-meta">
+                            <div class="category-name">${cat}</div>
+                            <div class="category-summary">${getWebsitesForCategory(cat).length} website${getWebsitesForCategory(cat).length === 1 ? '' : 's'} in this category</div>
+                        </div>
+                        <div class="category-toggle" role="group" aria-label="${cat} rule">
+                            <button type="button" class="category-toggle-btn allow ${categoryRulesState[cat] === 'allow' ? 'active' : ''}" data-category="${cat}" data-rule="allow">Allow</button>
+                            <button type="button" class="category-toggle-btn block ${categoryRulesState[cat] === 'block' ? 'active' : ''}" data-category="${cat}" data-rule="block">Block</button>
+                        </div>
+                    </div>
+                    ${renderCategoryInsights(cat)}
+                    ${expandedCategories[cat] ? renderCategoryWebsites(cat) : ''}
+                </div>
+            `).join('');
+
+            document.querySelectorAll('.category-toggle-btn').forEach(button => {
+                button.addEventListener('click', async (e) => {
+                    const category = e.target.dataset.category;
+                    const selectedRule = e.target.dataset.rule;
+                    if (!category || !selectedRule) {
+                        return;
+                    }
+
+                    const previousRule = categoryRulesState[category];
+                    categoryRulesState[category] = selectedRule;
+                    renderCategoryRules();
+
+                    const saved = await saveCategoryRule(category, selectedRule);
+                    if (!saved) {
+                        categoryRulesState[category] = previousRule || 'allow';
+                        renderCategoryRules();
+                    }
+                });
+            });
+
+            document.querySelectorAll('.category-view-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const category = e.target.dataset.category;
+                    expandedCategories[category] = !expandedCategories[category];
+                    renderCategoryRules();
+                });
+            });
+
+            document.querySelectorAll('.category-app-filter-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const category = e.target.dataset.category;
+                    const filter = e.target.dataset.filter;
+                    categoryWebsiteFilters[category] = filter;
+                    renderCategoryRules();
+                });
+            });
+        }
+
+        function renderCategoryInsights(category) {
+            const stats = getCategoryStats(category);
+
+            if (stats.total === 0) {
+                return `
+                    <div class="category-insights">
+                        <div class="category-empty">No websites are assigned to this category yet.</div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="category-insights">
+                    <div class="category-stat-group">
+                        <div class="category-stat"><span class="category-stat-label">Blocked:</span> ${stats.blocked}</div>
+                        <div class="category-stat"><span class="category-stat-label">Allowed:</span> ${stats.allowed}</div>
+                    </div>
+                    <button type="button" class="category-view-btn" data-category="${category}">
+                        ${expandedCategories[category] ? 'Hide websites' : `View ${stats.total} website${stats.total === 1 ? '' : 's'}`}
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderCategoryWebsites(category) {
+            const filteredWebsites = getFilteredWebsitesForCategory(category);
+            const selectedFilter = categoryWebsiteFilters[category] || 'all';
+
+            return `
+                <div class="category-app-panel">
+                    <div class="category-app-filters">
+                        ${['all', 'block', 'allow'].map(filter => `
+                            <button
+                                type="button"
+                                class="category-app-filter-btn ${selectedFilter === filter ? 'active' : ''}"
+                                data-category="${category}"
+                                data-filter="${filter}"
+                            >
+                                ${filter === 'all' ? 'All' : filter.charAt(0).toUpperCase() + filter.slice(1)}
+                            </button>
+                        `).join('')}
+                    </div>
+                    ${renderCategoryWebsiteList(filteredWebsites)}
+                </div>
+            `;
+        }
+
+        function renderCategoryWebsiteList(websitesInCategory) {
+            if (websitesInCategory.length === 0) {
+                return `<div class="category-empty">No websites match this filter.</div>`;
+            }
+
+            return `
+                <div class="category-app-list">
+                    ${websitesInCategory.map(website => `
+                        <button type="button" class="category-app-chip" onclick="editApp(${website.id})" aria-label="Edit ${website.name}">
+                            <span class="category-app-chip-name">${website.name}</span>
+                            <span class="badge ${website.rule}">${website.rule === 'allow' ? 'Allow' : website.rule.charAt(0).toUpperCase() + website.rule.slice(1)}</span>
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderIndividualRulesPanel() {
+            individualRulesPanel.style.display = isIndividualRulesOpen ? 'block' : 'none';
+            individualRulesToggle.textContent = isIndividualRulesOpen ? 'Hide website manager' : 'Manage websites';
+            individualRulesSummary.textContent = isIndividualRulesOpen
+                ? 'Search, filter, and edit websites from the list below.'
+                : 'Search, filter, and edit websites only when you need to.';
+        }
+
+        function updateScrollHintVisibility() {
+            const individualRules = document.querySelector('.individual-rules');
+            const rect = individualRules.getBoundingClientRect();
+            const isVisible = rect.top < window.innerHeight - 120;
+            scrollHint.classList.toggle('hidden', isVisible);
+        }
+
+        // Render Websites Table
+        function renderAppsTable() {
+            let filtered = websites.filter(website => {
+                const matchesFilter = currentFilter === 'all' || website.rule === currentFilter;
+                const matchesSearch = website.name.toLowerCase().includes(currentSearchTerm.toLowerCase());
+                return matchesFilter && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                appsTableBody.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            appsTableBody.innerHTML = filtered.map(website => `
+                <tr onclick="editApp(${website.id})">
+                    <td class="website-name">${website.name}</td>
+                    <td>${website.category}</td>
+                    <td>
+                        <span class="badge ${website.rule}">
+                            ${website.rule === 'allow' ? 'Unblock' : website.rule.charAt(0).toUpperCase() + website.rule.slice(1)}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Update Stats
+        function updateStats() {
+            const blocked = websites.filter(a => a.rule === 'block').length;
+            const allowed = websites.filter(a => a.rule === 'allow').length;
+            const timed = websites.filter(a => a.rule === 'timer').length;
+
+            document.getElementById('blockedCount').textContent = blocked;
+            document.getElementById('allowedCount').textContent = allowed;
+            document.getElementById('timedCount').textContent = timed;
+            document.getElementById('totalCount').textContent = websites.length;
+        }
+
+        // Modal Logic
+        function openModal() {
+            editingAppId = null;
+            modalTitle.textContent = 'Add Website';
+            websiteUrlInput.value = '';
+            populateCategoryOptions();
+            customCategoryInput.value = '';
+            customCategoryGroup.style.display = 'none';
+            appClassification.value = '';
+            appRuleRadios.forEach(radio => {
+                radio.checked = false;
+            });
+            appModal.classList.add('active');
+            websiteUrlInput.focus();
+        }
+
+        function closeModal() {
+            appModal.classList.remove('active');
+        }
+
+        function editApp(id) {
+            const website = websites.find(a => a.id === id);
+            if (!website) return;
+
+            editingAppId = id;
+            modalTitle.textContent = 'Edit Website';
+            websiteUrlInput.value = website.name;
+
+            if (categories.includes(website.category)) {
+                populateCategoryOptions(website.category);
+                customCategoryGroup.style.display = 'none';
+                customCategoryInput.value = '';
+            } else {
+                populateCategoryOptions('__custom__');
+                customCategoryGroup.style.display = 'block';
+                customCategoryInput.value = website.category;
+            }
+
+            appClassification.value = website.classification || getClassificationFromRule(website.rule);
+            appRuleRadios.forEach(radio => {
+                radio.checked = radio.value === website.rule;
+            });
+            appModal.classList.add('active');
+        }
+
+        async function saveApp() {
+            const name = websiteUrlInput.value.trim();
+            const selectedCategory = appCategorySelect.value;
+            const customCategory = customCategoryInput.value.trim();
+            const classification = appClassification.value;
+            const selectedRuleRadio = document.querySelector('input[name="appRule"]:checked');
+            const selectedRule = selectedRuleRadio ? selectedRuleRadio.value : '';
+            const resolvedCategory = selectedCategory === '__custom__' ? customCategory : selectedCategory;
+            const existingWebsite = editingAppId ? websites.find(a => a.id === editingAppId) : null;
+            const finalRule = selectedRule || (existingWebsite ? existingWebsite.rule : '');
+
+            if (!editingAppId && (!name || !resolvedCategory || !classification || !finalRule)) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            if (!editingAppId && selectedCategory === '__custom__' && !customCategory) {
+                alert('Please enter a custom category');
+                return;
+            }
+
+            let normalizedUrl = name;
+            if (!/^https?:\/\//i.test(normalizedUrl)) {
+                normalizedUrl = `https://${normalizedUrl}`;
+            }
+            let hostname = '';
+            try {
+                const parsed = new URL(normalizedUrl);
+                hostname = parsed.hostname;
+            } catch {
+                alert('Please enter a valid website URL');
+                return;
+            }
+            if (!hostname.includes('.') || hostname.startsWith('.') || hostname.endsWith('.')) {
+                alert('Please enter a valid domain like example.com');
+                return;
+            }
+
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Saving...';
+
+            const payload = {
+                id: editingAppId,
+                name: normalizedUrl,
+                category: resolvedCategory,
+                classification,
+                rule: finalRule
+            };
+
+            try {
+                const token = getToken();
+                if (!token) {
+                    alert('Please sign in again to save website rules.');
+                    return;
+                }
+
+                const response = await fetch(ADD_WEBSITE_ENDPOINT, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const data = await response.json().catch(() => ({}));
+                    throw new Error(data.message || 'Failed to save website');
+                }
+
+                await loadWebsites();
+                closeModal();
+            } catch (error) {
+                alert(error.message || 'Failed to save website');
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.textContent = 'Save';
+            }
+        }
+
+        // Event Listeners
+        addAppBtn.addEventListener('click', openModal);
+        cancelBtn.addEventListener('click', closeModal);
+        saveBtn.addEventListener('click', saveApp);
+        individualRulesToggle.addEventListener('click', () => {
+            isIndividualRulesOpen = !isIndividualRulesOpen;
+            renderIndividualRulesPanel();
+        });
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        window.addEventListener('scroll', updateScrollHintVisibility);
+        window.addEventListener('resize', updateScrollHintVisibility);
+
+        // Filter functionality
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                renderAppsTable();
+            });
+        });
+
+        // Search functionality
+        searchInput.addEventListener('input', (e) => {
+            currentSearchTerm = e.target.value;
+            renderAppsTable();
+        });
+
+        appCategorySelect.addEventListener('change', () => {
+            const isCustom = appCategorySelect.value === '__custom__';
+            customCategoryGroup.style.display = isCustom ? 'block' : 'none';
+            if (!isCustom) {
+                customCategoryInput.value = '';
+            }
+        });
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', init);
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+    </script>
+</body>
+</html>

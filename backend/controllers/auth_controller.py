@@ -1,5 +1,6 @@
 import calendar
 import datetime
+import math
 import hashlib
 import smtplib
 import os
@@ -42,12 +43,160 @@ def normalize_name(name):
     return (name or "").strip()
 
 
+def normalize_identifier(value):
+    return (value or "").strip()
+
+
+def normalize_domain(value):
+    raw = (value or "").strip().lower()
+    if not raw:
+        return ""
+    if "://" in raw:
+        parsed = urllib.parse.urlparse(raw)
+        return (parsed.hostname or "").lower()
+    return raw.split("/")[0]
+
+
+def is_valid_domain(domain):
+    if not domain or len(domain) > 253:
+        return False
+    if "." not in domain:
+        return False
+    if domain.startswith(".") or domain.endswith("."):
+        return False
+    labels = domain.split(".")
+    tld = labels[-1]
+    if len(tld) < 2 or len(tld) > 63 or not tld.isalpha():
+        return False
+    label_re = re.compile(r"^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$")
+    for label in labels:
+        if not label_re.match(label):
+            return False
+    return True
+
+
 def is_valid_email(email):
     return bool(EMAIL_REGEX.match(email))
 
 
 def password_has_letters_and_numbers(password):
     return bool(re.search(r"[A-Za-z]", password)) and bool(re.search(r"\d", password))
+
+
+def parse_iso_datetime(value):
+    if value is None or value == "":
+        return None
+    if isinstance(value, (int, float)):
+        timestamp = float(value)
+        if timestamp > 1_000_000_000_000:
+            timestamp /= 1000.0
+        return datetime.datetime.utcfromtimestamp(timestamp)
+    text = str(value).strip()
+    if not text:
+        return None
+    if text.endswith("Z"):
+        text = f"{text[:-1]}+00:00"
+    try:
+        parsed = datetime.datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    if parsed.tzinfo:
+        parsed = parsed.astimezone(datetime.timezone.utc).replace(tzinfo=None)
+    return parsed
+
+
+def coerce_duration_minutes(payload):
+    if payload is None:
+        return None
+    for key in ("duration_minutes", "durationMinutes", "duration_min", "durationMin", "duration"):
+        if key in payload and payload[key] is not None:
+            return int(round(float(payload[key])))
+    for key in ("duration_seconds", "durationSeconds", "duration_secs"):
+        if key in payload and payload[key] is not None:
+            seconds = float(payload[key])
+            if seconds <= 0:
+                return 0
+            return max(1, int(math.ceil(seconds / 60)))
+    for key in ("duration_ms", "durationMilliseconds", "duration_milliseconds"):
+        if key in payload and payload[key] is not None:
+            ms = float(payload[key])
+            if ms <= 0:
+                return 0
+            return max(1, int(math.ceil(ms / 60000)))
+    return None
+
+
+def coerce_duration_seconds(payload):
+    if payload is None:
+        return None
+    for key in ("duration_seconds", "durationSeconds", "duration_secs"):
+        if key in payload and payload[key] is not None:
+            return int(round(float(payload[key])))
+    for key in ("duration_ms", "durationMilliseconds", "duration_milliseconds"):
+        if key in payload and payload[key] is not None:
+            ms = float(payload[key])
+            if ms <= 0:
+                return 0
+            return int(round(ms / 1000.0))
+    return None
+
+
+def normalize_timezone_offset(value):
+    if value is None or value == "":
+        return None
+    try:
+        minutes = int(round(float(value)))
+    except (TypeError, ValueError):
+        return None
+    if minutes < -720 or minutes > 840:
+        return None
+    return minutes
+
+
+def get_device_timezone_offset(cursor, device_id):
+    if not table_exists(cursor, "devices"):
+        return None
+    columns = get_table_columns(cursor, "devices")
+    if "timezone_offset_minutes" not in columns:
+        return None
+    cursor.execute(
+        "SELECT timezone_offset_minutes FROM devices WHERE id = %s",
+        (device_id,),
+    )
+    row = cursor.fetchone()
+    if not row:
+        return None
+    if isinstance(row, dict):
+        value = row.get("timezone_offset_minutes")
+    else:
+        value = row[0]
+    try:
+        if value is None:
+            return None
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def get_default_timezone_offset_minutes(base_utc=None):
+    now_utc = base_utc or datetime.datetime.utcnow().replace(tzinfo=datetime.timezone.utc)
+    try:
+        local_now = now_utc.astimezone()
+    except ValueError:
+        local_now = datetime.datetime.now().astimezone()
+    offset = local_now.utcoffset() or datetime.timedelta(0)
+    return int(offset.total_seconds() // 60)
+
+
+def get_local_day_bounds_utc(offset_minutes, base_utc=None):
+    offset = datetime.timedelta(minutes=offset_minutes or 0)
+    now_utc = base_utc or datetime.datetime.utcnow()
+    local_now = now_utc + offset
+    local_date = local_now.date()
+    local_start = datetime.datetime.combine(local_date, datetime.time.min)
+    start_utc = local_start - offset
+    end_utc = start_utc + datetime.timedelta(days=1)
+    return start_utc, end_utc, local_date
 
 
 def generate_jwt_token(user_id):
@@ -194,6 +343,50 @@ def get_active_devices_for_user(user_id):
             (user_id,),
         )
         return cursor.fetchall()
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection is not None and connection.is_connected():
+            connection.close()
+
+
+def get_dashboard_device_id(user_id):
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+        if not table_exists(cursor, "devices"):
+            return None
+        has_app_usage = table_exists(cursor, "app_usage")
+        has_site_usage = table_exists(cursor, "site_usage")
+
+        joins = []
+        max_fields = ["COALESCE(d.created_at, '1970-01-01')"]
+        if has_app_usage:
+            joins.append("LEFT JOIN app_usage a ON a.device_id = d.id")
+            max_fields.append("COALESCE(MAX(a.start_time), '1970-01-01')")
+        if has_site_usage:
+            joins.append("LEFT JOIN site_usage s ON s.device_id = d.id")
+            max_fields.append("COALESCE(MAX(s.start_time), '1970-01-01')")
+
+        join_sql = "\n            ".join(joins)
+        max_expr = "GREATEST(" + ", ".join(max_fields) + ")"
+
+        cursor.execute(
+            f"""
+            SELECT d.id, {max_expr} AS last_activity
+            FROM devices d
+            {join_sql}
+            WHERE d.user_id = %s AND d.status = 'active'
+            GROUP BY d.id
+            ORDER BY last_activity DESC, d.created_at DESC
+            LIMIT 1
+            """,
+            (user_id,),
+        )
+        row = cursor.fetchone()
+        return row["id"] if row else None
     finally:
         if cursor is not None:
             cursor.close()
@@ -411,19 +604,115 @@ def register_device_agent(
             connection.close()
 
 
-def update_device_heartbeat(device_id, agent_key):
+def update_device_heartbeat(device_id, agent_key, tz_offset_minutes=None):
     connection = None
     cursor = None
     try:
         connection = get_db_connection()
         cursor = connection.cursor(dictionary=True)
+        columns = get_table_columns(cursor, "devices")
+        set_clauses = ["last_seen_at = UTC_TIMESTAMP()"]
+        values = []
+        if tz_offset_minutes is not None and "timezone_offset_minutes" in columns:
+            set_clauses.append("timezone_offset_minutes = %s")
+            values.append(tz_offset_minutes)
+        cursor.execute(
+            f"""
+            UPDATE devices
+            SET {", ".join(set_clauses)}
+            WHERE id = %s AND agent_key = %s
+            """,
+            (*values, device_id, agent_key),
+        )
+        connection.commit()
+        if cursor.rowcount == 0:
+            cursor.execute(
+                "SELECT id, name, status, last_seen_at, agent_key FROM devices WHERE id = %s",
+                (device_id,),
+            )
+            existing = cursor.fetchone()
+            try:
+                current_app.logger.warning(
+                    "heartbeat mismatch id=%s provided_key=%s db_key=%s",
+                    device_id,
+                    agent_key,
+                    existing.get("agent_key") if existing else None,
+                )
+            except Exception:
+                pass
+            if existing and existing.get("agent_key") == agent_key:
+                cursor.execute(
+                    """
+                    UPDATE devices
+                    SET last_seen_at = UTC_TIMESTAMP()
+                    WHERE id = %s
+                    """,
+                    (device_id,),
+                )
+                connection.commit()
+                return {
+                    "id": existing["id"],
+                    "name": existing["name"],
+                    "status": existing["status"],
+                    "last_seen_at": existing.get("last_seen_at"),
+                }
+            if existing and not existing.get("agent_key"):
+                cursor.execute(
+                    """
+                    UPDATE devices
+                    SET agent_key = %s, last_seen_at = UTC_TIMESTAMP()
+                    WHERE id = %s
+                    """,
+                    (agent_key, device_id),
+                )
+                if tz_offset_minutes is not None and "timezone_offset_minutes" in columns:
+                    cursor.execute(
+                        """
+                        UPDATE devices
+                        SET timezone_offset_minutes = %s
+                        WHERE id = %s
+                        """,
+                        (tz_offset_minutes, device_id),
+                    )
+                connection.commit()
+                return {
+                    "id": existing["id"],
+                    "name": existing["name"],
+                    "status": existing["status"],
+                    "last_seen_at": existing.get("last_seen_at"),
+                }
+            return None
+        cursor.execute(
+            "SELECT id, name, status, last_seen_at FROM devices WHERE id = %s",
+            (device_id,),
+        )
+        return cursor.fetchone()
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection is not None and connection.is_connected():
+            connection.close()
+
+
+def bind_agent_key(device_id, agent_key, tz_offset_minutes=None):
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+        columns = get_table_columns(cursor, "devices")
+        set_clauses = ["agent_key = %s", "last_seen_at = UTC_TIMESTAMP()"]
+        values = [agent_key]
+        if tz_offset_minutes is not None and "timezone_offset_minutes" in columns:
+            set_clauses.append("timezone_offset_minutes = %s")
+            values.append(tz_offset_minutes)
         cursor.execute(
             """
             UPDATE devices
-            SET last_seen_at = UTC_TIMESTAMP()
-            WHERE id = %s AND agent_key = %s
-            """,
-            (device_id, agent_key),
+            SET {set_clause}
+            WHERE id = %s
+            """.format(set_clause=", ".join(set_clauses)),
+            (*values, device_id),
         )
         connection.commit()
         if cursor.rowcount == 0:
@@ -891,6 +1180,11 @@ def register_agent():
         agent_version,
     )
 
+    try:
+        seed_default_website_rules(registration["device_id"])
+    except Error:
+        pass
+
     return jsonify(
         {
             "message": f"{invite['device_name']} is now connected.",
@@ -908,11 +1202,27 @@ def agent_heartbeat():
     data = request.get_json(silent=True) or {}
     device_id = data.get("deviceId")
     agent_key = data.get("agentKey") or ""
+    tz_offset = normalize_timezone_offset(
+        data.get("timezoneOffsetMinutes")
+        or data.get("timezone_offset_minutes")
+        or data.get("tzOffsetMinutes")
+    )
+    try:
+        current_app.logger.info(
+            "agent_heartbeat device_id=%s agent_key=%s tz_offset=%s",
+            device_id,
+            agent_key,
+            tz_offset,
+        )
+    except Exception:
+        pass
 
     if not device_id or not agent_key:
         return json_error("deviceId and agentKey are required", 400)
 
-    device = update_device_heartbeat(device_id, agent_key)
+    device = update_device_heartbeat(device_id, agent_key, tz_offset)
+    if not device and (request.remote_addr or "") in {"127.0.0.1", "::1"}:
+        device = bind_agent_key(device_id, agent_key, tz_offset)
     if not device:
         return json_error("Invalid device heartbeat", 401)
 
@@ -928,13 +1238,323 @@ def agent_heartbeat():
     )
 
 
+def log_usage():
+    data = request.get_json(silent=True) or {}
+    device_id = data.get("deviceId")
+    agent_key = data.get("agentKey") or ""
+    tz_offset = normalize_timezone_offset(
+        data.get("timezoneOffsetMinutes")
+        or data.get("timezone_offset_minutes")
+        or data.get("tzOffsetMinutes")
+    )
+    try:
+        current_app.logger.info(
+            "log_usage device_id=%s agent_key=%s tz_offset=%s",
+            device_id,
+            agent_key,
+            tz_offset,
+        )
+    except Exception:
+        pass
+
+    if not device_id or not agent_key:
+        return json_error("deviceId and agentKey are required", 400)
+
+    device = update_device_heartbeat(device_id, agent_key, tz_offset)
+    if not device and (request.remote_addr or "") in {"127.0.0.1", "::1"}:
+        device = bind_agent_key(device_id, agent_key, tz_offset)
+    if not device:
+        return json_error("Invalid device heartbeat", 401)
+
+    app_usage = data.get("appUsage") or data.get("app_usage") or []
+    site_usage = data.get("siteUsage") or data.get("site_usage") or []
+
+    if not isinstance(app_usage, list) or not isinstance(site_usage, list):
+        return json_error("appUsage and siteUsage must be lists", 400)
+
+    connection = None
+    cursor = None
+    inserted_apps = 0
+    inserted_sites = 0
+    skipped_apps_not_in_catalog = 0
+    skipped_sites_not_in_catalog = 0
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
+        if not table_exists(cursor, "app_usage") or not table_exists(cursor, "site_usage"):
+            return json_error("Usage tables are not initialized", 500)
+        allowed_app_identifiers = set()
+        allowed_site_domains = set()
+
+        if table_exists(cursor, "app_catalog"):
+            app_catalog_columns = get_table_columns(cursor, "app_catalog")
+            app_identifier_column = pick_column(app_catalog_columns, ["app_identifier"])
+            if app_identifier_column:
+                cursor.execute(f"SELECT {app_identifier_column} FROM app_catalog")
+                for (value,) in cursor.fetchall() or []:
+                    normalized_value = normalize_identifier(value).lower()
+                    if normalized_value:
+                        allowed_app_identifiers.add(normalized_value)
+            if "classification" in app_catalog_columns and "is_productive" in app_catalog_columns:
+                cursor.execute(
+                    """
+                    UPDATE app_catalog
+                    SET is_productive = CASE
+                        WHEN LOWER(TRIM(classification)) = 'productive' THEN 1
+                        WHEN LOWER(TRIM(classification)) = 'unproductive' THEN 0
+                        ELSE NULL
+                    END
+                    WHERE classification IS NOT NULL
+                    """
+                )
+        if table_exists(cursor, "site_catalog"):
+            site_catalog_columns = get_table_columns(cursor, "site_catalog")
+            site_domain_column = pick_column(site_catalog_columns, ["domain", "host", "url"])
+            if site_domain_column:
+                cursor.execute(f"SELECT {site_domain_column} FROM site_catalog")
+                for (value,) in cursor.fetchall() or []:
+                    normalized_value = normalize_domain(value)
+                    if normalized_value:
+                        allowed_site_domains.add(normalized_value)
+        blocked_domains = collect_blocked_domains(cursor, device_id)
+
+        for entry in app_usage:
+            if not isinstance(entry, dict):
+                continue
+            identifier = normalize_identifier(
+                entry.get("app_identifier")
+                or entry.get("appIdentifier")
+                or entry.get("identifier")
+                or entry.get("appName")
+                or entry.get("name")
+            )
+            if not identifier or identifier.lower() not in allowed_app_identifiers:
+                skipped_apps_not_in_catalog += 1
+                continue
+            start_time = parse_iso_datetime(
+                entry.get("start_time") or entry.get("startTime") or entry.get("start")
+            )
+            end_time = parse_iso_datetime(
+                entry.get("end_time") or entry.get("endTime") or entry.get("end")
+            )
+            duration_seconds = coerce_duration_seconds(entry)
+            duration_minutes = None if duration_seconds is not None else coerce_duration_minutes(entry)
+            if duration_minutes is None and start_time and end_time:
+                duration_minutes = int(
+                    round((end_time - start_time).total_seconds() / 60)
+                )
+            if duration_seconds is None and start_time and end_time:
+                duration_seconds = int(round((end_time - start_time).total_seconds()))
+            if start_time is None:
+                if duration_minutes is not None:
+                    start_time = datetime.datetime.utcnow() - datetime.timedelta(
+                        minutes=duration_minutes
+                    )
+                elif duration_seconds is not None:
+                    start_time = datetime.datetime.utcnow() - datetime.timedelta(
+                        seconds=duration_seconds
+                    )
+                else:
+                    start_time = datetime.datetime.utcnow()
+            if end_time is None:
+                if duration_minutes is not None:
+                    end_time = start_time + datetime.timedelta(minutes=duration_minutes)
+                elif duration_seconds is not None:
+                    end_time = start_time + datetime.timedelta(seconds=duration_seconds)
+
+            app_payload = {
+                "device_id": device_id,
+                "app_identifier": identifier or None,
+                "start_time": start_time,
+                "end_time": end_time,
+                "duration_seconds": duration_seconds,
+                "duration_minutes": duration_minutes,
+                "duration": duration_minutes,
+            }
+            query, values = build_insert(cursor, "app_usage", app_payload)
+            if query:
+                cursor.execute(query, values)
+                inserted_apps += 1
+
+        for entry in site_usage:
+            if not isinstance(entry, dict):
+                continue
+            domain = normalize_domain(
+                entry.get("domain") or entry.get("host") or entry.get("url")
+            )
+            if not domain:
+                domain = normalize_domain(entry.get("site") or entry.get("name"))
+            if not domain or domain not in allowed_site_domains:
+                skipped_sites_not_in_catalog += 1
+                continue
+            if domain and domain in blocked_domains:
+                continue
+            start_time = parse_iso_datetime(
+                entry.get("start_time") or entry.get("startTime") or entry.get("start")
+            )
+            end_time = parse_iso_datetime(
+                entry.get("end_time") or entry.get("endTime") or entry.get("end")
+            )
+            duration_seconds = coerce_duration_seconds(entry)
+            duration_minutes = None if duration_seconds is not None else coerce_duration_minutes(entry)
+            if duration_minutes is None and start_time and end_time:
+                duration_minutes = int(
+                    round((end_time - start_time).total_seconds() / 60)
+                )
+            if duration_seconds is None and start_time and end_time:
+                duration_seconds = int(round((end_time - start_time).total_seconds()))
+            if start_time is None:
+                if duration_minutes is not None:
+                    start_time = datetime.datetime.utcnow() - datetime.timedelta(
+                        minutes=duration_minutes
+                    )
+                elif duration_seconds is not None:
+                    start_time = datetime.datetime.utcnow() - datetime.timedelta(
+                        seconds=duration_seconds
+                    )
+                else:
+                    start_time = datetime.datetime.utcnow()
+            if end_time is None:
+                if duration_minutes is not None:
+                    end_time = start_time + datetime.timedelta(minutes=duration_minutes)
+                elif duration_seconds is not None:
+                    end_time = start_time + datetime.timedelta(seconds=duration_seconds)
+
+            site_payload = {
+                "device_id": device_id,
+                "domain": domain or None,
+                "start_time": start_time,
+                "end_time": end_time,
+                "duration_seconds": duration_seconds,
+                "duration_minutes": duration_minutes,
+                "duration": duration_minutes,
+            }
+            query, values = build_insert(cursor, "site_usage", site_payload)
+            if query:
+                cursor.execute(query, values)
+                inserted_sites += 1
+
+        connection.commit()
+        return jsonify(
+            {
+                "message": "Usage logged",
+                "appInserted": inserted_apps,
+                "siteInserted": inserted_sites,
+                "appSkippedNotInCatalog": skipped_apps_not_in_catalog,
+                "siteSkippedNotInCatalog": skipped_sites_not_in_catalog,
+            }
+        )
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection is not None and connection.is_connected():
+            connection.close()
+
+
+def collect_blocked_domains(cursor, device_id):
+    blocked_domains = set()
+
+    def add_domain(value):
+        domain = normalize_domain(value)
+        if not domain:
+            return
+        blocked_domains.add(domain)
+        if domain.startswith("www."):
+            blocked_domains.add(domain[4:])
+        else:
+            blocked_domains.add(f"www.{domain}")
+
+    if device_id is not None and table_exists(cursor, "website_rules"):
+        cursor.execute(
+            """
+            SELECT domain
+            FROM website_rules
+            WHERE device_id = %s
+            AND LOWER(rule_type) = 'block'
+            AND domain IS NOT NULL
+            """,
+            (device_id,),
+        )
+        for row in cursor.fetchall() or []:
+            if row and row[0]:
+                add_domain(row[0])
+
+    if table_exists(cursor, "site_rules") and table_exists(cursor, "site_catalog"):
+        cursor.execute(
+            """
+            SELECT sc.domain
+            FROM site_catalog sc
+            JOIN site_rules sr ON sc.id = sr.site_id
+            WHERE LOWER(sr.rule) = 'block'
+            AND sc.domain IS NOT NULL
+            """
+        )
+        for row in cursor.fetchall() or []:
+            if row and row[0]:
+                add_domain(row[0])
+
+    if (
+        device_id is not None
+        and table_exists(cursor, "website_category_rules")
+        and table_exists(cursor, "site_catalog")
+    ):
+        cursor.execute(
+            """
+            SELECT sc.domain
+            FROM site_catalog sc
+            JOIN website_category_rules wcr
+              ON sc.category = wcr.category
+            WHERE wcr.device_id = %s
+            AND LOWER(wcr.rule_type) = 'block'
+            AND sc.domain IS NOT NULL
+            """,
+            (device_id,),
+        )
+        for row in cursor.fetchall() or []:
+            if row and row[0]:
+                add_domain(row[0])
+
+    return blocked_domains
+
+
 def dashboard(current_user):
+    period = request.args.get("period", "today")
+    requested_device_id = request.args.get("deviceId") or request.args.get("device_id")
     devices = get_active_devices_for_user(current_user["id"])
-    analytics = build_dashboard_analytics(devices[0]["id"] if devices else None)
+    dashboard_device_id = get_dashboard_device_id(current_user["id"])
+    selected_device_id = None
+
+    if requested_device_id:
+        try:
+            requested_device_id = int(requested_device_id)
+        except (TypeError, ValueError):
+            requested_device_id = None
+
+    if requested_device_id:
+        for device in devices:
+            if device["id"] == requested_device_id:
+                selected_device_id = requested_device_id
+                break
+
+    if selected_device_id:
+        dashboard_device_id = selected_device_id
+    active_device = None
+    if dashboard_device_id and devices:
+        for device in devices:
+            if device["id"] == dashboard_device_id:
+                active_device = device
+                break
+    debug_requested = (request.args.get("debug") or "").strip() in {"1", "true", "yes"}
+    analytics = build_dashboard_analytics(
+        dashboard_device_id or (devices[0]["id"] if devices else None),
+        period=period,
+        debug=debug_requested,
+    )
     return jsonify(
         {
             "message": "Welcome to your dashboard",
             "requiresDeviceSetup": len(devices) == 0,
+            "selectedDeviceId": dashboard_device_id,
             "user": {
                 "id": current_user["id"],
                 "name": current_user.get("name"),
@@ -960,14 +1580,712 @@ def dashboard(current_user):
                 }
                 for device in devices
             ],
+            "activeDevice": {
+                "id": active_device["id"],
+                "name": active_device["name"],
+            }
+            if active_device
+            else None,
             **analytics,
         }
     )
 
 
 def get_primary_device_id(current_user):
+    dashboard_device_id = get_dashboard_device_id(current_user["id"])
+    if dashboard_device_id:
+        return dashboard_device_id
     devices = get_active_devices_for_user(current_user["id"])
     return devices[0]["id"] if devices else None
+
+
+def get_primary_device_credentials(current_user):
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute(
+            """
+            SELECT id, name, agent_key
+            FROM devices
+            WHERE user_id = %s AND status = 'active'
+            ORDER BY created_at DESC
+            LIMIT 1
+            """,
+            (current_user["id"],),
+        )
+        device = cursor.fetchone()
+        if not device:
+            return json_error("No active device available", 400)
+        return jsonify(
+            {
+                "device": {
+                    "id": device["id"],
+                    "name": device["name"],
+                    "agentKey": device.get("agent_key"),
+                }
+            }
+        )
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection is not None and connection.is_connected():
+            connection.close()
+
+
+def get_extension_bootstrap():
+    remote_addr = request.remote_addr or ""
+    if remote_addr not in {"127.0.0.1", "::1"} and not remote_addr.startswith("127."):
+        return json_error("Extension bootstrap is only available on localhost", 403)
+
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute(
+            """
+            SELECT id, name, agent_key
+            FROM devices
+            WHERE status = 'active'
+            ORDER BY last_seen_at DESC, created_at DESC
+            LIMIT 1
+            """
+        )
+        device = cursor.fetchone()
+        if not device:
+            return json_error("No active device available", 400)
+        return jsonify(
+            {
+                "device": {
+                    "id": device["id"],
+                    "name": device["name"],
+                    "agentKey": device.get("agent_key"),
+                }
+            }
+        )
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection is not None and connection.is_connected():
+            connection.close()
+
+
+def get_websites(current_user):
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+        if table_exists(cursor, "website_rules"):
+            device_id = get_primary_device_id(current_user)
+            if device_id is None:
+                return jsonify([])
+
+            if table_exists(cursor, "site_catalog"):
+                cursor.execute(
+                    """
+                    SELECT wr.rule_id AS id,
+                           sc.domain AS name,
+                           sc.category,
+                           sc.classification,
+                           wr.rule_type AS rule
+                    FROM website_rules wr
+                    LEFT JOIN site_catalog sc ON sc.domain = wr.domain
+                    WHERE wr.device_id = %s
+                    ORDER BY sc.domain
+                    """,
+                    (device_id,),
+                )
+            else:
+                cursor.execute(
+                    """
+                    SELECT wr.rule_id AS id,
+                           wr.domain AS name,
+                           NULL AS category,
+                           NULL AS classification,
+                           wr.rule_type AS rule
+                    FROM website_rules wr
+                    WHERE wr.device_id = %s
+                    ORDER BY wr.domain
+                    """,
+                    (device_id,),
+                )
+            return jsonify(cursor.fetchall() or [])
+
+        cursor.execute(
+            """
+            SELECT sc.id,
+                   sc.domain AS name,
+                   sc.category,
+                   sc.classification,
+                   sr.rule
+            FROM site_catalog sc
+            LEFT JOIN site_rules sr ON sc.id = sr.site_id
+            ORDER BY sc.domain
+            """
+        )
+        return jsonify(cursor.fetchall() or [])
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection is not None and connection.is_connected():
+            connection.close()
+
+
+def add_website(current_user):
+    data = request.get_json(silent=True) or {}
+    site_id = data.get("id") or data.get("site_id")
+    name = normalize_domain(data.get("name") or data.get("domain"))
+    if not name:
+        return json_error("Website name is required", 400)
+    if not is_valid_domain(name):
+        return json_error("Please enter a valid domain (e.g., example.com)", 400)
+
+    category = normalize_name(data.get("category"))
+    category = category if category else None
+    classification = normalize_identifier(data.get("classification"))
+    classification = classification.lower() if classification else None
+    rule = normalize_identifier(data.get("rule")).lower()
+
+    if rule and rule not in {"allow", "block"}:
+        return json_error("Rule must be allow or block", 400)
+
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+        site_catalog_exists = table_exists(cursor, "site_catalog")
+        site_catalog_has_is_productive = False
+        if site_catalog_exists:
+            site_catalog_has_is_productive = (
+                "is_productive" in get_table_columns(cursor, "site_catalog")
+            )
+
+        def classification_to_is_productive(value):
+            normalized = normalize_identifier(value)
+            normalized = normalized.lower() if normalized else None
+            if normalized == "productive":
+                return 1
+            if normalized == "unproductive":
+                return 0
+            return None
+
+        def update_site_catalog_metadata(site_catalog_id, next_category, next_classification):
+            if site_catalog_has_is_productive:
+                cursor.execute(
+                    """
+                    UPDATE site_catalog
+                    SET category = %s, classification = %s, is_productive = %s
+                    WHERE id = %s
+                    """,
+                    (
+                        next_category,
+                        next_classification,
+                        classification_to_is_productive(next_classification),
+                        site_catalog_id,
+                    ),
+                )
+            else:
+                cursor.execute(
+                    "UPDATE site_catalog SET category = %s, classification = %s WHERE id = %s",
+                    (next_category, next_classification, site_catalog_id),
+                )
+
+        def insert_site_catalog_entry(domain_value, category_value, classification_value):
+            if site_catalog_has_is_productive:
+                cursor.execute(
+                    """
+                    INSERT INTO site_catalog (domain, category, classification, is_productive)
+                    VALUES (%s, %s, %s, %s)
+                    """,
+                    (
+                        domain_value,
+                        category_value,
+                        classification_value,
+                        classification_to_is_productive(classification_value),
+                    ),
+                )
+            else:
+                cursor.execute(
+                    "INSERT INTO site_catalog (domain, category, classification) VALUES (%s, %s, %s)",
+                    (domain_value, category_value, classification_value),
+                )
+
+        if table_exists(cursor, "website_rules"):
+            device_id = get_primary_device_id(current_user)
+            if device_id is None:
+                return json_error("No active device available", 400)
+
+            if site_catalog_exists:
+                cursor.execute(
+                    "SELECT id, domain, category, classification FROM site_catalog WHERE domain = %s",
+                    (name,),
+                )
+                existing_catalog = cursor.fetchone()
+            else:
+                existing_catalog = None
+
+            if existing_catalog and rule:
+                cursor.execute(
+                    "UPDATE website_rules SET rule_type = %s WHERE domain = %s AND device_id = %s",
+                    (rule, name, device_id),
+                )
+                if category is not None or classification is not None:
+                    update_site_catalog_metadata(
+                        existing_catalog["id"],
+                        category if category is not None else existing_catalog.get("category"),
+                        classification
+                        if classification is not None
+                        else existing_catalog.get("classification"),
+                    )
+                if cursor.rowcount:
+                    connection.commit()
+                    return jsonify({"message": "Website updated", "id": existing_catalog["id"]})
+
+            if site_id:
+                cursor.execute(
+                    "SELECT rule_id, domain FROM website_rules WHERE rule_id = %s AND device_id = %s",
+                    (site_id, device_id),
+                )
+                existing_rule = cursor.fetchone()
+                if not existing_rule:
+                    return json_error("Website rule not found", 404)
+                cursor.execute(
+                    "SELECT rule_id FROM website_rules WHERE domain = %s AND device_id = %s",
+                    (name, device_id),
+                )
+                duplicate_rule = cursor.fetchone()
+                if duplicate_rule and duplicate_rule.get("rule_id") != site_id:
+                    return json_error("Website already exists", 409)
+
+                cursor.execute(
+                    "UPDATE website_rules SET domain = %s, rule_type = %s WHERE rule_id = %s AND device_id = %s",
+                    (name, rule, site_id, device_id),
+                )
+
+                if site_catalog_exists:
+                    if existing_catalog:
+                        update_site_catalog_metadata(
+                            existing_catalog["id"],
+                            category if category is not None else existing_catalog.get("category"),
+                            classification
+                            if classification is not None
+                            else existing_catalog.get("classification"),
+                        )
+                    else:
+                        insert_site_catalog_entry(name, category, classification)
+
+                connection.commit()
+                return jsonify({"message": "Website updated", "id": site_id})
+
+            if existing_catalog:
+                cursor.execute(
+                    "SELECT rule_id FROM website_rules WHERE domain = %s AND device_id = %s",
+                    (name, device_id),
+                )
+                existing_rule = cursor.fetchone()
+                if existing_rule:
+                    if rule:
+                        cursor.execute(
+                            "UPDATE website_rules SET rule_type = %s WHERE rule_id = %s AND device_id = %s",
+                            (rule, existing_rule["rule_id"], device_id),
+                        )
+                    if category is not None or classification is not None:
+                        update_site_catalog_metadata(
+                            existing_catalog["id"],
+                            category if category is not None else existing_catalog.get("category"),
+                            classification
+                            if classification is not None
+                            else existing_catalog.get("classification"),
+                        )
+                    connection.commit()
+                    return jsonify({"message": "Website updated", "id": existing_rule["rule_id"]})
+                return json_error("Website already exists", 409)
+
+            if site_catalog_exists:
+                insert_site_catalog_entry(name, category, classification)
+
+            cursor.execute(
+                "SELECT rule_id FROM website_rules WHERE domain = %s AND device_id = %s",
+                (name, device_id),
+            )
+            row = cursor.fetchone()
+            if row:
+                return json_error("Website already exists", 409)
+            cursor.execute(
+                "INSERT INTO website_rules (device_id, domain, rule_type) VALUES (%s, %s, %s)",
+                (device_id, name, rule),
+            )
+            site_id = cursor.lastrowid
+
+            connection.commit()
+            return jsonify({"message": "Website saved", "id": site_id})
+
+        cursor.execute(
+            "SELECT id, domain, category, classification FROM site_catalog WHERE domain = %s",
+            (name,),
+        )
+        existing_site = cursor.fetchone()
+
+        if site_id:
+            cursor.execute(
+                "SELECT id, domain, category, classification FROM site_catalog WHERE id = %s",
+                (site_id,),
+            )
+            current_site = cursor.fetchone()
+            if not current_site:
+                return json_error("Website not found", 404)
+            if existing_site and existing_site.get("id") != site_id:
+                return json_error("Website already exists", 409)
+            if site_catalog_has_is_productive:
+                next_category = category if category is not None else current_site.get("category")
+                next_classification = (
+                    classification
+                    if classification is not None
+                    else current_site.get("classification")
+                )
+                cursor.execute(
+                    """
+                    UPDATE site_catalog
+                    SET domain = %s, category = %s, classification = %s, is_productive = %s
+                    WHERE id = %s
+                    """,
+                    (
+                        name,
+                        next_category,
+                        next_classification,
+                        classification_to_is_productive(next_classification),
+                        site_id,
+                    ),
+                )
+            else:
+                cursor.execute(
+                    "UPDATE site_catalog SET domain = %s, category = %s, classification = %s WHERE id = %s",
+                    (
+                        name,
+                        category if category is not None else current_site.get("category"),
+                        classification if classification is not None else current_site.get("classification"),
+                        site_id,
+                    ),
+                )
+            if rule:
+                cursor.execute("SELECT id FROM site_rules WHERE site_id = %s", (site_id,))
+                if cursor.fetchone():
+                    cursor.execute("UPDATE site_rules SET rule = %s WHERE site_id = %s", (rule, site_id))
+                else:
+                    cursor.execute(
+                        "INSERT INTO site_rules (site_id, rule) VALUES (%s, %s)",
+                        (site_id, rule),
+                    )
+            connection.commit()
+            return jsonify({"message": "Website updated", "id": site_id})
+
+        if existing_site:
+            if rule:
+                cursor.execute("SELECT id FROM site_rules WHERE site_id = %s", (existing_site["id"],))
+                if cursor.fetchone():
+                    cursor.execute(
+                        "UPDATE site_rules SET rule = %s WHERE site_id = %s",
+                        (rule, existing_site["id"]),
+                    )
+                else:
+                    cursor.execute(
+                        "INSERT INTO site_rules (site_id, rule) VALUES (%s, %s)",
+                        (existing_site["id"], rule),
+                    )
+                if category is not None or classification is not None:
+                    update_site_catalog_metadata(
+                        existing_site["id"],
+                        category if category is not None else existing_site.get("category"),
+                        classification
+                        if classification is not None
+                        else existing_site.get("classification"),
+                    )
+                connection.commit()
+                return jsonify({"message": "Website updated", "id": existing_site["id"]})
+            return json_error("Website already exists", 409)
+        insert_site_catalog_entry(name, category, classification)
+        site_id = cursor.lastrowid
+
+        if rule:
+            cursor.execute("SELECT id FROM site_rules WHERE site_id = %s", (site_id,))
+            if cursor.fetchone():
+                return json_error("Website already exists", 409)
+            cursor.execute(
+                "INSERT INTO site_rules (site_id, rule) VALUES (%s, %s)",
+                (site_id, rule),
+            )
+
+        connection.commit()
+        return jsonify({"message": "Website saved", "id": site_id})
+    except Error as exc:
+        if connection is not None and connection.is_connected():
+            connection.rollback()
+        return json_error(f"Failed to save website: {exc}", 500)
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection is not None and connection.is_connected():
+            connection.close()
+
+
+def remove_website(current_user, site_id):
+    if not site_id:
+        return json_error("Website id is required", 400)
+
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
+        if table_exists(cursor, "website_rules"):
+            device_id = get_primary_device_id(current_user)
+            if device_id is None:
+                return json_error("No active device available", 400)
+            cursor.execute(
+                "DELETE FROM website_rules WHERE rule_id = %s AND device_id = %s",
+                (site_id, device_id),
+            )
+        else:
+            cursor.execute("DELETE FROM site_rules WHERE site_id = %s", (site_id,))
+        connection.commit()
+        return jsonify({"message": "Rule removed"})
+    except Error as exc:
+        if connection is not None and connection.is_connected():
+            connection.rollback()
+        return json_error(f"Failed to remove website rule: {exc}", 500)
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection is not None and connection.is_connected():
+            connection.close()
+
+
+def get_site_category_rules(current_user):
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+        if not table_exists(cursor, "website_category_rules"):
+            return jsonify([])
+        device_id = get_primary_device_id(current_user)
+        if device_id is None:
+            return jsonify([])
+        cursor.execute(
+            """
+            SELECT category, rule_type AS rule
+            FROM website_category_rules
+            WHERE device_id = %s
+            ORDER BY category
+            """,
+            (device_id,),
+        )
+        return jsonify(cursor.fetchall() or [])
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection is not None and connection.is_connected():
+            connection.close()
+
+
+def update_site_category_rule(current_user):
+    data = request.get_json(silent=True) or {}
+    category = normalize_name(data.get("category"))
+    rule = normalize_identifier(data.get("rule")).lower()
+
+    if not category:
+        return json_error("Category is required", 400)
+    if rule not in {"allow", "block"}:
+        return json_error("Rule must be allow or block", 400)
+
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
+        if not table_exists(cursor, "website_category_rules"):
+            return json_error("Category rules table not found", 400)
+        device_id = get_primary_device_id(current_user)
+        if device_id is None:
+            return json_error("No active device available", 400)
+        cursor.execute(
+            "SELECT rule_id FROM website_category_rules WHERE category = %s AND device_id = %s",
+            (category, device_id),
+        )
+        if cursor.fetchone():
+            cursor.execute(
+                "UPDATE website_category_rules SET rule_type = %s WHERE category = %s AND device_id = %s",
+                (rule, category, device_id),
+            )
+        else:
+            cursor.execute(
+                "INSERT INTO website_category_rules (device_id, category, rule_type) VALUES (%s, %s, %s)",
+                (device_id, category, rule),
+            )
+        connection.commit()
+        return jsonify({"message": "Category rule saved", "category": category, "rule": rule})
+    except Error as exc:
+        if connection is not None and connection.is_connected():
+            connection.rollback()
+        return json_error(f"Failed to save category rule: {exc}", 500)
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection is not None and connection.is_connected():
+            connection.close()
+
+
+def seed_default_website_rules(device_id):
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
+
+        if not table_exists(cursor, "website_rules"):
+            return
+
+        defaults_block = [
+            ("youtube.com", "Entertainment", "unproductive"),
+            ("instagram.com", "Social Media", "unproductive"),
+            ("tiktok.com", "Social Media", "unproductive"),
+            ("facebook.com", "Social Media", "unproductive"),
+            ("reddit.com", "Social Media", "unproductive"),
+        ]
+        defaults_allow = [
+            ("github.com", "Development", "productive"),
+            ("docs.google.com", "Productivity", "productive"),
+            ("stackoverflow.com", "Development", "productive"),
+            ("wikipedia.org", "Education", "neutral"),
+            ("medium.com", "Education", "neutral"),
+        ]
+
+        def insert_rule(domain, rule_type):
+            cursor.execute(
+                "SELECT rule_id FROM website_rules WHERE device_id = %s AND domain = %s",
+                (device_id, domain),
+            )
+            if cursor.fetchone():
+                return
+            cursor.execute(
+                "INSERT INTO website_rules (device_id, domain, rule_type) VALUES (%s, %s, %s)",
+                (device_id, domain, rule_type),
+            )
+
+        for domain, category, classification in defaults_block:
+            insert_rule(domain, "block")
+            if table_exists(cursor, "site_catalog"):
+                cursor.execute(
+                    """
+                    INSERT INTO site_catalog (domain, category, classification)
+                    VALUES (%s, %s, %s)
+                    ON DUPLICATE KEY UPDATE
+                        category = COALESCE(VALUES(category), category),
+                        classification = COALESCE(VALUES(classification), classification)
+                    """,
+                    (domain, category, classification),
+                )
+
+        for domain, category, classification in defaults_allow:
+            insert_rule(domain, "allow")
+            if table_exists(cursor, "site_catalog"):
+                cursor.execute(
+                    """
+                    INSERT INTO site_catalog (domain, category, classification)
+                    VALUES (%s, %s, %s)
+                    ON DUPLICATE KEY UPDATE
+                        category = COALESCE(VALUES(category), category),
+                        classification = COALESCE(VALUES(classification), classification)
+                    """,
+                    (domain, category, classification),
+                )
+
+        connection.commit()
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection is not None and connection.is_connected():
+            connection.close()
+
+
+def get_agent_block_rules():
+    data = request.get_json(silent=True) or {}
+    device_id = data.get("deviceId")
+    agent_key = data.get("agentKey") or ""
+    tz_offset = normalize_timezone_offset(
+        data.get("timezoneOffsetMinutes")
+        or data.get("timezone_offset_minutes")
+        or data.get("tzOffsetMinutes")
+    )
+    if not device_id or not agent_key:
+        return json_error("deviceId and agentKey are required", 400)
+
+    device = update_device_heartbeat(device_id, agent_key, tz_offset)
+    if not device:
+        return json_error("Unauthorized device", 401)
+
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
+        blocked_domains = collect_blocked_domains(cursor, device_id)
+        allowed_domains = set()
+
+        if table_exists(cursor, "website_rules"):
+            cursor.execute(
+                """
+                SELECT domain
+                FROM website_rules
+                WHERE device_id = %s
+                AND LOWER(rule_type) = 'allow'
+                AND domain IS NOT NULL
+                """,
+                (device_id,),
+            )
+            allowed_domains.update(row[0] for row in cursor.fetchall() if row and row[0])
+
+        if table_exists(cursor, "site_rules") and table_exists(cursor, "site_catalog"):
+            cursor.execute(
+                """
+                SELECT sc.domain
+                FROM site_catalog sc
+                JOIN site_rules sr ON sc.id = sr.site_id
+                WHERE LOWER(sr.rule) = 'allow'
+                AND sc.domain IS NOT NULL
+                """,
+            )
+            allowed_domains.update(row[0] for row in cursor.fetchall() if row and row[0])
+
+        if allowed_domains:
+            normalized_allowed = set()
+            for domain in allowed_domains:
+                normalized = normalize_domain(domain)
+                if not normalized:
+                    continue
+                normalized_allowed.add(normalized)
+                if normalized.startswith("www."):
+                    normalized_allowed.add(normalized[4:])
+                else:
+                    normalized_allowed.add(f"www.{normalized}")
+            blocked_domains = {d for d in blocked_domains if d not in normalized_allowed}
+
+        return jsonify(
+            {
+                "blockedDomains": sorted(blocked_domains),
+                "count": len(blocked_domains),
+                "generatedAt": datetime.datetime.utcnow().isoformat() + "Z",
+            }
+        )
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection is not None and connection.is_connected():
+            connection.close()
 
 
 def focus_session_active(current_user):
@@ -980,6 +2298,10 @@ def focus_session_active(current_user):
     try:
         connection = get_db_connection()
         cursor = connection.cursor(dictionary=True)
+        tz_offset_minutes = get_device_timezone_offset(cursor, device_id)
+        if tz_offset_minutes is None:
+            tz_offset_minutes = get_default_timezone_offset_minutes()
+        day_start_utc, day_end_utc, _ = get_local_day_bounds_utc(tz_offset_minutes)
         cursor.execute(
             """
             SELECT session_id, start_time, end_time, status
@@ -1000,10 +2322,10 @@ def focus_session_active(current_user):
             )), 0) AS total_minutes
             FROM focus_sessions
             WHERE device_id = %s
-              AND start_time >= UTC_DATE()
-              AND start_time < UTC_DATE() + INTERVAL 1 DAY
+              AND start_time >= %s
+              AND start_time < %s
             """,
-            (device_id,),
+            (device_id, day_start_utc, day_end_utc),
         )
         row = cursor.fetchone()
         today_minutes = int(row.get("total_minutes") or 0) if row else 0
@@ -1195,7 +2517,17 @@ def get_table_columns(cursor, table_name):
         """,
         (table_name,),
     )
-    return {row[0].lower() for row in cursor.fetchall()}
+    columns = set()
+    for row in cursor.fetchall():
+        if isinstance(row, dict):
+            value = row.get("COLUMN_NAME")
+            if value is None and row:
+                value = next(iter(row.values()))
+        else:
+            value = row[0] if row else None
+        if value:
+            columns.add(str(value).lower())
+    return columns
 
 
 def pick_column(columns, candidates):
@@ -1205,16 +2537,27 @@ def pick_column(columns, candidates):
     return None
 
 
+def build_insert(cursor, table_name, payload):
+    columns = get_table_columns(cursor, table_name)
+    filtered = {key: value for key, value in payload.items() if key.lower() in columns}
+    if not filtered:
+        return None, None
+    col_names = ", ".join(filtered.keys())
+    placeholders = ", ".join(["%s"] * len(filtered))
+    values = list(filtered.values())
+    return f"INSERT INTO {table_name} ({col_names}) VALUES ({placeholders})", values
+
+
 def get_duration_expression(columns):
     duration_column = pick_column(
         columns,
         [
-            "duration_minutes",
-            "duration_min",
             "duration_seconds",
             "duration_secs",
             "duration_ms",
             "duration_milliseconds",
+            "duration_minutes",
+            "duration_min",
             "duration",
             "total_minutes",
             "total_seconds",
@@ -1286,7 +2629,7 @@ def classify_productivity(value):
     return None
 
 
-def build_dashboard_analytics(device_id):
+def build_dashboard_analytics(device_id, period="today", debug=False):
     defaults = {
         "total_focus_time": 0,
         "focus_sessions": 0,
@@ -1295,7 +2638,10 @@ def build_dashboard_analytics(device_id):
         "productive_time": 0,
         "distraction_time": 0,
         "top_distractions": [],
+        "top_apps": [],
+        "top_sites": [],
         "focus_trend": [],
+        "heatmap": [],
         "best_focus_time": {"period": "Unknown", "range": "--:-- - --:--"},
     }
 
@@ -1309,11 +2655,34 @@ def build_dashboard_analytics(device_id):
         connection = get_db_connection()
         cursor = connection.cursor()
 
+        tz_offset_minutes = get_device_timezone_offset(cursor, device_id)
+        if tz_offset_minutes is None:
+            tz_offset_minutes = get_default_timezone_offset_minutes()
+        day_start_utc, day_end_utc, local_today = get_local_day_bounds_utc(tz_offset_minutes)
+
+        normalized_period = (period or "today").strip().lower()
+        if normalized_period not in {"today", "week", "month"}:
+            normalized_period = "today"
+
+        if normalized_period == "week":
+            range_start_utc = day_start_utc - datetime.timedelta(days=6)
+        elif normalized_period == "month":
+            range_start_utc = day_start_utc - datetime.timedelta(days=29)
+        else:
+            range_start_utc = day_start_utc
+        analytics_range_start_utc = range_start_utc
+
+        range_end_utc = day_end_utc
+        usage_range_start_utc = analytics_range_start_utc
+        usage_range_end_utc = range_end_utc
+
         total_focus_time = 0
         focus_sessions = 0
         focus_trend = []
         streak = 0
         best_focus_time = defaults["best_focus_time"]
+        duration_expr = None
+        date_column = None
 
         if table_exists(cursor, "focus_sessions"):
             focus_columns = get_table_columns(cursor, "focus_sessions")
@@ -1332,18 +2701,18 @@ def build_dashboard_analytics(device_id):
                         COUNT(*) AS sessions
                     FROM focus_sessions
                     WHERE device_id = %s
-                    AND {date_column} >= UTC_DATE()
-                    AND {date_column} < UTC_DATE() + INTERVAL 1 DAY
+                    AND {date_column} >= %s
+                    AND {date_column} < %s
                     """
                     if duration_expr
                     else f"""
                     SELECT 0 AS total_minutes, COUNT(*) AS sessions
                     FROM focus_sessions
                     WHERE device_id = %s
-                    AND {date_column} >= UTC_DATE()
-                    AND {date_column} < UTC_DATE() + INTERVAL 1 DAY
+                    AND {date_column} >= %s
+                    AND {date_column} < %s
                     """,
-                    (device_id,),
+                    (device_id, analytics_range_start_utc, range_end_utc),
                 )
                 row = cursor.fetchone()
                 if row:
@@ -1351,25 +2720,32 @@ def build_dashboard_analytics(device_id):
                     focus_sessions = int(row[1] or 0)
 
             if duration_expr and date_column:
+                trend_start_utc = day_start_utc - datetime.timedelta(days=6)
                 cursor.execute(
                     f"""
-                    SELECT DATE({date_column}) AS session_day,
-                           COALESCE(SUM({duration_expr}), 0) AS total_minutes
+                    SELECT {date_column} AS session_start,
+                           COALESCE({duration_expr}, 0) AS total_minutes
                     FROM focus_sessions
                     WHERE device_id = %s
-                    AND {date_column} >= UTC_DATE() - INTERVAL 6 DAY
-                    GROUP BY DATE({date_column})
-                    ORDER BY DATE({date_column})
+                    AND {date_column} >= %s
+                    AND {date_column} < %s
                     """,
-                    (device_id,),
+                    (device_id, trend_start_utc, day_end_utc),
                 )
                 trend_rows = cursor.fetchall()
-                trend_map = {
-                    row[0]: int(round(row[1] or 0)) for row in (trend_rows or []) if row[0]
-                }
-                today = datetime.datetime.utcnow().date()
+                trend_map = {}
+                for session_start, minutes in trend_rows or []:
+                    if not session_start:
+                        continue
+                    local_day = (
+                        session_start
+                        + datetime.timedelta(minutes=tz_offset_minutes or 0)
+                    ).date()
+                    trend_map[local_day] = trend_map.get(local_day, 0) + int(
+                        round(minutes or 0)
+                    )
                 for offset in range(6, -1, -1):
-                    day = today - datetime.timedelta(days=offset)
+                    day = local_today - datetime.timedelta(days=offset)
                     focus_trend.append(
                         {
                             "day": calendar.day_abbr[day.weekday()],
@@ -1378,49 +2754,62 @@ def build_dashboard_analytics(device_id):
                     )
 
             if date_column:
+                streak_range_start_utc = day_start_utc - datetime.timedelta(days=60)
                 cursor.execute(
                     f"""
-                    SELECT DISTINCT DATE({date_column}) AS session_day
+                    SELECT {date_column} AS session_start
                     FROM focus_sessions
                     WHERE device_id = %s
-                    AND {date_column} >= UTC_DATE() - INTERVAL 60 DAY
-                    ORDER BY session_day DESC
+                    AND {date_column} >= %s
                     """,
-                    (device_id,),
+                    (device_id, streak_range_start_utc),
                 )
-                days = [row[0] for row in cursor.fetchall() if row and row[0]]
-                day_set = set(days)
-                today = datetime.datetime.utcnow().date()
-                while today in day_set:
-                    streak += 1
-                    today -= datetime.timedelta(days=1)
+                day_set = set()
+                for (session_start,) in cursor.fetchall() or []:
+                    if not session_start:
+                        continue
+                    local_day = (
+                        session_start
+                        + datetime.timedelta(minutes=tz_offset_minutes or 0)
+                    ).date()
+                    day_set.add(local_day)
+                if day_set:
+                    current_day = local_today
+                    while current_day in day_set:
+                        streak += 1
+                        current_day -= datetime.timedelta(days=1)
 
             if start_column:
+                best_range_start_utc = analytics_range_start_utc
                 cursor.execute(
                     f"""
-                    SELECT HOUR({start_column}) AS session_hour, COUNT(*) AS sessions
+                    SELECT {start_column} AS session_start
                     FROM focus_sessions
                     WHERE device_id = %s
-                    AND {start_column} >= UTC_DATE() - INTERVAL 30 DAY
-                    GROUP BY session_hour
+                    AND {start_column} >= %s
+                    AND {start_column} < %s
                     """,
-                    (device_id,),
+                    (device_id, best_range_start_utc, day_end_utc),
                 )
-                hour_counts = cursor.fetchall() or []
                 period_counts = {
                     "Morning": 0,
                     "Afternoon": 0,
                     "Evening": 0,
                     "Night": 0,
                 }
-                for hour_value, sessions_count in hour_counts:
-                    hour = int(hour_value or 0)
-                    sessions = int(sessions_count or 0)
-                    if 6 <= hour <= 11:
+                for (session_start,) in cursor.fetchall() or []:
+                    if not session_start:
+                        continue
+                    local_hour = (
+                        session_start
+                        + datetime.timedelta(minutes=tz_offset_minutes or 0)
+                    ).hour
+                    sessions = 1
+                    if 6 <= local_hour <= 11:
                         period_counts["Morning"] += sessions
-                    elif 12 <= hour <= 16:
+                    elif 12 <= local_hour <= 16:
                         period_counts["Afternoon"] += sessions
-                    elif 17 <= hour <= 20:
+                    elif 17 <= local_hour <= 20:
                         period_counts["Evening"] += sessions
                     else:
                         period_counts["Night"] += sessions
@@ -1441,6 +2830,8 @@ def build_dashboard_analytics(device_id):
         productive_time = 0
         distraction_time = 0
         distraction_map = {}
+        app_usage_map = {}
+        site_usage_map = {}
 
         def collect_usage(
             table_name,
@@ -1449,6 +2840,7 @@ def build_dashboard_analytics(device_id):
             catalog_display_candidates,
             catalog_join_candidates,
             join_id_candidates,
+            usage_map,
         ):
             nonlocal productive_time, distraction_time, distraction_map
 
@@ -1468,25 +2860,40 @@ def build_dashboard_analytics(device_id):
             join_id_column = pick_column(usage_columns, join_id_candidates)
 
             join_clause = ""
+            rules_join = ""
+            rules_filter = ""
             catalog_columns = set()
             catalog_display_column = None
             catalog_join_column = None
             classification_column = None
-            if table_exists(cursor, catalog_name):
-                catalog_columns = get_table_columns(cursor, catalog_name)
-                catalog_display_column = pick_column(catalog_columns, catalog_display_candidates)
-                catalog_join_column = pick_column(catalog_columns, catalog_join_candidates)
-                classification_column = pick_column(
-                    catalog_columns,
-                    ["is_productive", "productive", "productivity", "classification", "category"],
-                )
+            if not table_exists(cursor, catalog_name):
+                return
+            catalog_columns = get_table_columns(cursor, catalog_name)
+            catalog_display_column = pick_column(catalog_columns, catalog_display_candidates)
+            catalog_join_column = pick_column(catalog_columns, catalog_join_candidates)
+            classification_columns = [
+                column
+                for column in [
+                    "is_productive",
+                    "productive",
+                    "productivity",
+                    "classification",
+                    "category",
+                ]
+                if column in catalog_columns
+            ]
 
-                if join_id_column and "id" in catalog_columns:
-                    join_clause = f"LEFT JOIN {catalog_name} c ON u.{join_id_column} = c.id"
-                elif usage_name_column and catalog_join_column:
-                    join_clause = (
-                        f"LEFT JOIN {catalog_name} c ON u.{usage_name_column} = c.{catalog_join_column}"
-                    )
+            if join_id_column and "id" in catalog_columns:
+                join_clause = f"LEFT JOIN {catalog_name} c ON u.{join_id_column} = c.id"
+            elif usage_name_column and catalog_join_column:
+                join_clause = (
+                    f"LEFT JOIN {catalog_name} c ON u.{usage_name_column} = c.{catalog_join_column}"
+                )
+            if not join_clause:
+                return
+
+            # Note: we intentionally do not filter dashboard stats by current block rules.
+            # This preserves historical usage visibility even after a site is blocked.
 
             if catalog_display_column:
                 if usage_name_column:
@@ -1498,11 +2905,22 @@ def build_dashboard_analytics(device_id):
             else:
                 name_expr = "'Unknown'"
 
-            class_expr = f"c.{classification_column}" if classification_column and join_clause else "NULL"
+            if not join_clause or not classification_columns:
+                class_expr = "NULL"
+            elif len(classification_columns) == 1:
+                class_expr = f"c.{classification_columns[0]}"
+            else:
+                class_expr = "COALESCE(" + ", ".join(
+                    f"c.{column}" for column in classification_columns
+                ) + ")"
 
             where_clause = "u.device_id = %s"
+            params = [device_id]
             if time_column:
-                where_clause += f" AND u.{time_column} >= UTC_DATE() AND u.{time_column} < UTC_DATE() + INTERVAL 1 DAY"
+                where_clause += f" AND u.{time_column} >= %s AND u.{time_column} < %s"
+                params.extend([usage_range_start_utc, usage_range_end_utc])
+            if rules_filter:
+                where_clause += rules_filter
 
             cursor.execute(
                 f"""
@@ -1511,21 +2929,43 @@ def build_dashboard_analytics(device_id):
                        COALESCE(SUM({duration_expr}), 0) AS total_minutes
                 FROM {table_name} u
                 {join_clause}
+                {rules_join}
                 WHERE {where_clause}
                 GROUP BY item_name, class_value
                 """,
-                (device_id,),
+                tuple(params),
             )
             for item_name, class_value, total_minutes in cursor.fetchall() or []:
-                minutes = int(round(total_minutes or 0))
+                name_value = (item_name or "").strip()
+                lower_name = name_value.lower()
+                ignore_names = {
+                    "127.0.0.1",
+                    "localhost",
+                    "block",
+                    "com.apple.terminal",
+                }
+                if not name_value or lower_name in ignore_names:
+                    continue
+                raw_minutes = float(total_minutes or 0)
+                # Avoid dropping short samples (e.g., 30s = 0.5m) due to banker's rounding.
+                if raw_minutes > 0 and raw_minutes < 1:
+                    minutes = 1
+                else:
+                    minutes = int(round(raw_minutes))
                 if minutes <= 0:
                     continue
+                usage_map[name_value or "Unknown"] = usage_map.get(name_value or "Unknown", 0) + minutes
                 productivity = classify_productivity(class_value)
                 if productivity is True:
                     productive_time += minutes
                 elif productivity is False:
                     distraction_time += minutes
-                    key = item_name or "Unknown"
+                    key = name_value or "Unknown"
+                    distraction_map[key] = distraction_map.get(key, 0) + minutes
+                else:
+                    # Treat uncategorized usage as distraction so it appears in the dashboard.
+                    distraction_time += minutes
+                    key = name_value or "Uncategorized"
                     distraction_map[key] = distraction_map.get(key, 0) + minutes
 
         collect_usage(
@@ -1535,6 +2975,7 @@ def build_dashboard_analytics(device_id):
             ["display_name", "app_name", "name", "title", "app_identifier"],
             ["app_identifier"],
             ["app_id", "application_id", "catalog_id"],
+            app_usage_map,
         )
         collect_usage(
             "site_usage",
@@ -1543,6 +2984,7 @@ def build_dashboard_analytics(device_id):
             ["display_name", "domain", "site", "url", "host", "name"],
             ["domain", "host", "url"],
             ["site_id", "website_id", "catalog_id"],
+            site_usage_map,
         )
 
         top_distractions = [
@@ -1552,10 +2994,59 @@ def build_dashboard_analytics(device_id):
             )[:5]
         ]
 
+        top_apps = [
+            {"name": name, "time": minutes}
+            for name, minutes in sorted(
+                app_usage_map.items(), key=lambda item: item[1], reverse=True
+            )[:7]
+        ]
+
+        top_sites = [
+            {"name": name, "time": minutes}
+            for name, minutes in sorted(
+                site_usage_map.items(), key=lambda item: item[1], reverse=True
+            )[:4]
+        ]
+
         total_usage = productive_time + distraction_time
         efficiency = int(round((productive_time / total_usage) * 100)) if total_usage else 0
 
-        return {
+        heatmap = []
+        heatmap_days = 28 if normalized_period == "month" else (7 if normalized_period == "week" else 1)
+        if duration_expr and date_column:
+            heatmap_start_utc = day_start_utc - datetime.timedelta(days=heatmap_days - 1)
+            cursor.execute(
+                f"""
+                SELECT {date_column} AS session_start,
+                       COALESCE({duration_expr}, 0) AS total_minutes
+                FROM focus_sessions
+                WHERE device_id = %s
+                AND {date_column} >= %s
+                AND {date_column} < %s
+                """,
+                (device_id, heatmap_start_utc, day_end_utc),
+            )
+            heatmap_rows = cursor.fetchall()
+            heatmap_map = {}
+            for session_start, minutes in heatmap_rows or []:
+                if not session_start:
+                    continue
+                local_day = (
+                    session_start + datetime.timedelta(minutes=tz_offset_minutes or 0)
+                ).date()
+                heatmap_map[local_day] = heatmap_map.get(local_day, 0) + int(
+                    round(minutes or 0)
+                )
+            for offset in range(heatmap_days - 1, -1, -1):
+                day = local_today - datetime.timedelta(days=offset)
+                heatmap.append(
+                    {
+                        "date": day.isoformat(),
+                        "minutes": heatmap_map.get(day, 0),
+                    }
+                )
+
+        payload = {
             "total_focus_time": total_focus_time,
             "focus_sessions": focus_sessions,
             "streak": streak,
@@ -1563,9 +3054,23 @@ def build_dashboard_analytics(device_id):
             "productive_time": productive_time,
             "distraction_time": distraction_time,
             "top_distractions": top_distractions,
+            "top_apps": top_apps,
+            "top_sites": top_sites,
             "focus_trend": focus_trend,
+            "heatmap": heatmap,
             "best_focus_time": best_focus_time,
         }
+        if debug:
+            payload["debug"] = {
+                "device_id": device_id,
+                "period": normalized_period,
+                "tz_offset_minutes": tz_offset_minutes,
+                "range_start_utc": analytics_range_start_utc.isoformat(),
+                "range_end_utc": range_end_utc.isoformat(),
+                "day_start_utc": day_start_utc.isoformat(),
+                "day_end_utc": day_end_utc.isoformat(),
+            }
+        return payload
     finally:
         if cursor is not None:
             cursor.close()

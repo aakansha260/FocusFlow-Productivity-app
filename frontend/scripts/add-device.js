@@ -20,6 +20,9 @@ const timerText = document.getElementById("timerText");
 const inviteNote = document.getElementById("inviteNote");
 const inviteLinkBox = document.getElementById("inviteLinkBox");
 const inviteLink = document.getElementById("inviteLink");
+const downloadBox = document.getElementById("downloadBox");
+const downloadMac = document.getElementById("downloadMac");
+const downloadWindows = document.getElementById("downloadWindows");
 const deviceCard = document.getElementById("deviceCard");
 const logoutButton = document.getElementById("logoutButton");
 
@@ -67,6 +70,7 @@ function startTimer(durationSeconds) {
   timerText.style.display = "block";
   inviteNote.style.display = "block";
   deviceCard.classList.add("expanded");
+  downloadBox.classList.add("hidden");
 
   const tick = () => {
     const minutes = Math.floor(timeLeft / 60);
@@ -79,6 +83,7 @@ function startTimer(durationSeconds) {
       successArea.style.display = "none";
       inviteNote.style.display = "none";
       deviceCard.classList.remove("expanded");
+      downloadBox.classList.add("hidden");
       document.getElementById("btnText").textContent = "Resend Invite";
       return;
     }
@@ -88,6 +93,26 @@ function startTimer(durationSeconds) {
 
   tick();
   countdown = window.setInterval(tick, 1000);
+}
+
+function getTokenFromInviteLink(link) {
+  try {
+    const parsed = new URL(link);
+    return parsed.searchParams.get("token") || "";
+  } catch {
+    return "";
+  }
+}
+
+function setDownloadLinks(inviteLinkValue) {
+  const token = getTokenFromInviteLink(inviteLinkValue);
+  if (!token) {
+    downloadBox.classList.add("hidden");
+    return;
+  }
+  downloadMac.href = `${BASE_URL}/downloads/focusflow-agent/macos?token=${encodeURIComponent(token)}`;
+  downloadWindows.href = `${BASE_URL}/downloads/focusflow-agent/windows?token=${encodeURIComponent(token)}`;
+  downloadBox.classList.remove("hidden");
 }
 
 async function fetchDashboard() {
@@ -188,6 +213,7 @@ form.addEventListener("submit", async (event) => {
       inviteLink.href = data.inviteLink;
       inviteLink.textContent = data.inviteLink;
       inviteLinkBox.classList.remove("hidden");
+      setDownloadLinks(data.inviteLink);
     }
 
     triggerDashboardRefresh();

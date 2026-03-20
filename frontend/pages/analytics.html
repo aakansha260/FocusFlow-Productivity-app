@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#6161ff",
+                        "background-light": "#f5f5f8",
+                        "background-dark": "#0f0f23",
+                        "card-white": "#FFFFFF",
+                        "text-main": "#2F3E46",
+                        "border-gray": "#E9ECEF",
+                        "stat-purple": "#E9E7FF",
+                        "stat-yellow": "#FFF3CD",
+                        "stat-teal": "#DFF7F6",
+                        "stat-pink": "#FFE6EB"
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script src="/scripts/analytics.js" defer></script>
+    <title>FocusFlow Analytics</title>
+    <style>
+        /* Reset & Base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(to bottom, #fbcfe8, #fee2e2, #ffffff);
+            color: #2F3E46;
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        body.dark {
+            background: #0f0f23;
+            color: #f1f5f9;
+        }
+
+        /* Layout */
+        .app-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 256px;
+            background-color: #ffffff;
+            border-right: 1px solid #E9ECEF;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .dark .sidebar {
+            background-color: #0f172a;
+            border-right-color: #1e293b;
+        }
+
+        .main-content {
+            margin-left: 256px;
+            flex: 1;
+            width: calc(100% - 256px);
+        }
+
+        /* Sidebar */
+        .sidebar-header {
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.2;
+        }
+
+        .dark .brand-title {
+            color: #ffffff;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #475569;
+            text-decoration: none;
+            transition: background 0.15s;
+        }
+
+        .dark .nav-item {
+            color: #94a3b8;
+        }
+
+        .nav-item.active {
+            background-color: #dbeafe;
+            color: #6161ff;
+            font-weight: 600;
+        }
+
+        .nav-item:not(.active):hover {
+            background-color: #f8fafc;
+        }
+
+        .dark .nav-item:not(.active):hover {
+            background-color: #1e293b;
+        }
+
+        .sidebar-footer {
+            padding: 24px 16px;
+            border-top: 1px solid #E9ECEF;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .dark .sidebar-footer {
+            border-top-color: #1e293b;
+        }
+
+        .logout-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            color: #ef4444;
+            font-size: 14px;
+            text-decoration: none;
+            transition: background 0.15s;
+        }
+
+        .logout-item:hover {
+            background-color: #fef2f2;
+        }
+
+        .dark .logout-item:hover {
+            background-color: rgba(239, 68, 68, 0.1);
+        }
+
+        /* Header */
+        .header-bar {
+            height: 64px;
+            background-color: #ffffff;
+            border-bottom: 1px solid #E9ECEF;
+            padding: 0 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .dark .header-bar {
+            background-color: #0f172a;
+            border-bottom-color: #1e293b;
+        }
+
+        .header-left h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .dark .header-left h2 {
+            color: #ffffff;
+        }
+
+        .filter-buttons {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #f8fafc;
+            padding: 4px;
+            border-radius: 8px;
+        }
+
+        .dark .filter-buttons {
+            background-color: #1e293b;
+        }
+
+        .filter-btn {
+            padding: 6px 12px;
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            background: none;
+            border-radius: 6px;
+            cursor: pointer;
+            color: #475569;
+        }
+
+        .dark .filter-btn {
+            color: #94a3b8;
+        }
+
+        .filter-btn.active {
+            background-color: #6161ff;
+            color: #ffffff;
+        }
+
+        /* Content */
+        .content-container {
+            padding: 32px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .grid-4,
+        .grid-3,
+        .grid-2,
+        .grid-7,
+        .grid-5 {
+            display: grid;
+            gap: 16px;
+        }
+
+        .grid-4 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .grid-5 {
+            grid-template-columns: repeat(5, 1fr);
+        }
+
+        .grid-3 {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        .grid-7 {
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+
+        /* Cards */
+        .card,
+        .card-lg,
+        .stat-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #E9ECEF;
+            padding: 16px;
+            box-shadow: 0 16px 30px rgba(15, 23, 42, 0.06);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            overflow: visible;
+        }
+
+        .card-lg {
+            padding: 24px;
+            border-radius: 16px;
+        }
+
+        .card:hover,
+        .card-lg:hover,
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 22px 40px rgba(15, 23, 42, 0.08);
+        }
+
+        .dark .card,
+        .dark .card-lg,
+        .dark .stat-card {
+            background-color: #0f172a;
+            border-color: #1e293b;
+        }
+
+        /* Stats */
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .stat-icon {
+            padding: 8px;
+            border-radius: 8px;
+            display: inline-flex;
+        }
+
+        .stat-icon.orange {
+            background-color: #fff7ed;
+            color: #f97316;
+        }
+
+        .stat-icon.purple {
+            background-color: #E9E7FF;
+            color: #6161ff;
+        }
+
+        .stat-icon.teal {
+            background-color: #DFF7F6;
+            color: #0d9488;
+        }
+
+        .stat-icon.yellow {
+            background-color: #FFF3CD;
+            color: #ca8a04;
+        }
+
+        .stat-icon.pink {
+            background-color: #FFE6EB;
+            color: #db2777;
+        }
+
+        .stat-icon.primary-light {
+            background-color: rgba(97, 97, 255, 0.1);
+            color: #6161ff;
+        }
+
+        .stat-change {
+            font-size: 12px;
+            font-weight: 700;
+            color: #16a34a;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .dark .stat-value {
+            color: #ffffff;
+        }
+
+        /* Charts */
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 14px;
+            min-width: 320px;
+            height: 270px;
+            /* This is good - fixed height */
+            overflow: visible;
+            padding-top: 28px;
+            position: relative;
+        }
+
+        .bar {
+            position: relative;
+            width: 100%;
+            max-width: 58px;
+            min-width: 34px;
+            border-radius: 8px 8px 0 0;
+            background: linear-gradient(180deg, #8b8bff 0%, #6161ff 100%);
+            opacity: 0.85;
+            transition: transform 0.2s ease, opacity 0.2s ease, height 0.3s ease;
+            height: 0%;
+            /* Start at 0 */
+        }
+
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            /* bars grow from bottom */
+            justify-content: space-between;
+            gap: 14px;
+            min-width: 320px;
+            height: 270px;
+            /* fixed height needed for % heights to work */
+            overflow: visible;
+            padding-top: 28px;
+            position: relative;
+        }
+
+
+
+        .bar:hover {
+            opacity: 1;
+            transform: translateY(-6px);
+        }
+
+        .bar::after {
+            content: attr(data-value);
+            position: absolute;
+            left: 50%;
+            top: -20px;
+            transform: translateX(-50%);
+            font-size: 10px;
+            font-weight: 600;
+            color: #64748b;
+            white-space: nowrap;
+        }
+
+
+        .day-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            font-size: 12px;
+            color: #475569;
+            width: 100%;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+        }
+
+        .bar-label {
+            position: relative;
+            padding-left: 12px;
+        }
+
+        .bar-label::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: var(--bar-color, #6161ff);
+        }
+
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(34px, 1fr));
+            gap: 10px;
+            margin-top: 16px;
+            max-width: 700px;
+        }
+
+        .heatmap-cell {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            height: 36px;
+        }
+
+        .emerald-100 {
+            background-color: #d1fae5;
+        }
+
+        .emerald-200 {
+            background-color: #a7f3d0;
+        }
+
+        .emerald-300 {
+            background-color: #6ee7b7;
+        }
+
+        .emerald-400 {
+            background-color: #34d399;
+        }
+
+        .emerald-500 {
+            background-color: #10b981;
+        }
+
+        .emerald-600 {
+            background-color: #059669;
+        }
+
+        /* Utility */
+        .flex {
+            display: flex;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .gap-2 {
+            gap: 8px;
+        }
+
+        .gap-3 {
+            gap: 12px;
+        }
+
+        .gap-4 {
+            gap: 16px;
+        }
+
+        .font-bold {
+            font-weight: 700;
+        }
+
+        .text-sm {
+            font-size: 14px;
+        }
+
+        .text-xs {
+            font-size: 12px;
+        }
+
+        .text-3xl {
+            font-size: 30px;
+            font-weight: 700;
+        }
+
+        .mt-2 {
+            margin-top: 8px;
+        }
+
+        .mt-4 {
+            margin-top: 16px;
+        }
+
+        .mb-2 {
+            margin-bottom: 8px;
+        }
+
+        .mb-4 {
+            margin-bottom: 16px;
+        }
+
+        .space-y-4>*+* {
+            margin-top: 16px;
+        }
+
+        .muted {
+            color: #64748b;
+        }
+
+        /* Progress */
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background-color: #f1f5f9;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background-color: #6161ff;
+        }
+
+        /* Donut */
+        .donut-wrap {
+            position: relative;
+            width: 160px;
+            height: 160px;
+            margin: 0 auto;
+            transition: transform 0.2s ease;
+        }
+
+        .donut-wrap:hover {
+            transform: translateY(-2px);
+        }
+
+        .donut-svg {
+            width: 160px;
+            height: 160px;
+            transform: rotate(-90deg);
+        }
+
+        .donut-text {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            font-weight: 700;
+        }
+
+        /* Insight badges */
+        .bg-stat-purple\/30 {
+            background-color: rgba(97, 97, 255, 0.12);
+        }
+
+        .bg-stat-yellow\/30 {
+            background-color: rgba(202, 138, 4, 0.12);
+        }
+
+        .bg-stat-teal\/30 {
+            background-color: rgba(13, 148, 136, 0.12);
+        }
+
+        .bg-stat-pink\/30 {
+            background-color: rgba(219, 39, 119, 0.12);
+        }
+
+        .last-updated {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        /* Tooltip */
+        .has-tooltip {
+            position: relative;
+            cursor: help;
+        }
+
+        .has-tooltip::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            left: 50%;
+            bottom: 100%;
+            transform: translate(-50%, -6px);
+            background: #0f172a;
+            color: #ffffff;
+            font-size: 12px;
+            padding: 6px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.15s ease, transform 0.15s ease;
+            box-shadow: 0 10px 20px rgba(15, 23, 42, 0.2);
+            z-index: 30;
+        }
+
+        .has-tooltip:hover::after {
+            opacity: 1;
+            transform: translate(-50%, -10px);
+        }
+
+        .tooltip-middle::after {
+            bottom: auto;
+            top: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .tooltip-middle:hover::after {
+            transform: translate(-50%, -50%);
+        }
+
+        .heatmap-legend {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .heatmap-swatch {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .grid-4 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .grid-5 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .grid-3,
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+                z-index: 20;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .grid-4 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .header-bar {
+                padding: 0 16px;
+            }
+
+            .content-container {
+                padding: 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .grid-4 {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-buttons {
+                gap: 4px;
+            }
+
+            .filter-btn {
+                padding: 4px 8px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside
+            class="w-64 bg-white dark:bg-slate-900 border-r border-border-gray dark:border-slate-800 flex flex-col fixed h-full">
+            <div class="p-6 flex items-center gap-3">
+                <div class=" flex items-center justify-center text-white">
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-slate-900 dark:text-white leading-none">FocusFlow</h1>
+                </div>
+            </div>
+            <nav class="flex-1 px-4 py-4 space-y-1">
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                    href="/dashboard">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span class="text-sm">Dashboard</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                    href="/focus">
+                    <span class="material-symbols-outlined">target</span>
+                    <span class="text-sm">Focus</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                    href="/web-rules">
+                    <span class="material-symbols-outlined">language</span>
+                    <span class="text-sm">Web Rules</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-pink-100 text-primary font-semibold"
+                    href="/analytics">
+                    <span class="material-symbols-outlined">bar_chart</span>
+                    <span class="text-sm">Analytics</span>
+                </a>
+            </nav>
+            <div class="px-4 py-6 border-t border-border-gray dark:border-slate-800 space-y-1">
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                    id="logoutButton" href="#">
+                    <span class="material-symbols-outlined">logout</span>
+                    <span class="text-sm">Log Out</span>
+                </a>
+                <div class="">
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main content -->
+        <main class="ml-0 md:ml-64 flex-1">
+            <header class="header-bar">
+                <div class="header-left">
+                    <h2>Analytics</h2>
+                    <div class="last-updated" data-last-updated>Last updated --:--</div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <select
+                        id="deviceSelect"
+                        class="text-xs font-bold bg-slate-50 dark:bg-slate-800 border-none rounded-lg focus:ring-0 cursor-pointer px-3 py-2">
+                        <option>Loading devices...</option>
+                    </select>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-period="today">Today</button>
+                    <button class="filter-btn" data-period="week">Week</button>
+                    <button class="filter-btn" data-period="month">Month</button>
+                </div>
+                </div>
+            </header>
+
+            <div class="content-container">
+                <h3 class="section-title">Overview</h3>
+                <div class="grid-5">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-label">Current Streak</span>
+                            <span class="material-symbols-outlined stat-icon orange">local_fire_department</span>
+                        </div>
+                        <div class="stat-value" data-summary="streak">0 days</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-label">Total Screen Time</span>
+                            <span class="material-symbols-outlined stat-icon pink">schedule</span>
+                        </div>
+                        <div class="stat-value" data-summary="screen-time">0h</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-label">Total Focus</span>
+                            <span class="material-symbols-outlined stat-icon purple">hourglass_empty</span>
+                        </div>
+                        <div class="stat-value" data-summary="total-focus">0h</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-label">Sessions</span>
+                            <span class="material-symbols-outlined stat-icon teal">history</span>
+                        </div>
+                        <div class="stat-value" data-summary="sessions">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-label">Avg Session</span>
+                            <span class="material-symbols-outlined stat-icon yellow">timer</span>
+                        </div>
+                        <div class="stat-value" data-summary="avg-session">0m</div>
+                    </div>
+                </div>
+
+                <div class="grid-2 mt-4">
+                    <div class="card-lg">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="section-title">Top Apps</div>
+                            <span class="text-xs muted">Last period</span>
+                        </div>
+                        <div class="bar-chart-container">
+                            <div class="bar-chart">
+                                <div class="bar bar-1"></div>
+                                <div class="bar bar-2"></div>
+                                <div class="bar bar-3"></div>
+                                <div class="bar bar-4"></div>
+                                <div class="bar bar-5"></div>
+                                <div class="bar bar-6"></div>
+                                <div class="bar bar-7"></div>
+                            </div>
+                            <div class="day-labels">
+                                <span class="bar-label" data-bar-label>App 1</span>
+                                <span class="bar-label" data-bar-label>App 2</span>
+                                <span class="bar-label" data-bar-label>App 3</span>
+                                <span class="bar-label" data-bar-label>App 4</span>
+                                <span class="bar-label" data-bar-label>App 5</span>
+                                <span class="bar-label" data-bar-label>App 6</span>
+                                <span class="bar-label" data-bar-label>App 7</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-lg">
+                        <div class="section-title mb-2">Focus vs Distraction</div>
+                        <div class="donut-wrap">
+                            <svg class="donut-svg" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="40" fill="none" stroke="#e2e8f0" stroke-width="10"></circle>
+                                <circle cx="50" cy="50" r="40" fill="none" stroke="#6161ff" stroke-width="10"
+                                    stroke-linecap="round"></circle>
+                            </svg>
+                            <div class="donut-text">0%</div>
+                        </div>
+                        <div class="flex justify-between mt-4 text-sm">
+                            <span class="muted">Productive</span>
+                            <span data-productive-time>0h</span>
+                        </div>
+                        <div class="flex justify-between mt-2 text-sm">
+                            <span class="muted">Distractions</span>
+                            <span data-distraction-time>0h</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-3 mt-4">
+                    <div class="card-lg" data-session-stats>
+                        <div class="section-title mb-2">Session Stats</div>
+                        <div class="space-y-4">
+                            <div class="flex justify-between">
+                                <span class="stat-label">Avg sessions/day</span>
+                                <span class="font-bold" data-stat-value>0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="stat-label">Avg session length</span>
+                                <span class="font-bold" data-stat-value>0m</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="stat-label">Longest app focus</span>
+                                <span class="font-bold" data-stat-value>0m</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="stat-label">Best focus time</span>
+                                <span class="font-bold" data-stat-value>--:--</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-lg" data-category-progress>
+                        <div class="section-title mb-2">Top Websites</div>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between">
+                                    <span class="progress-label">Website A</span>
+                                    <span class="progress-value font-bold">0m</span>
+                                </div>
+                                <div class="progress-track mt-2">
+                                    <div class="progress-fill"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between">
+                                    <span class="progress-label">Website B</span>
+                                    <span class="progress-value font-bold">0m</span>
+                                </div>
+                                <div class="progress-track mt-2">
+                                    <div class="progress-fill"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between">
+                                    <span class="progress-label">Website C</span>
+                                    <span class="progress-value font-bold">0m</span>
+                                </div>
+                                <div class="progress-track mt-2">
+                                    <div class="progress-fill"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between">
+                                    <span class="progress-label">Website D</span>
+                                    <span class="progress-value font-bold">0m</span>
+                                </div>
+                                <div class="progress-track mt-2">
+                                    <div class="progress-fill"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-lg">
+                        <div class="section-title mb-2">Streaks</div>
+                        <div class="text-3xl" data-current-streak>0 days</div>
+                        <div class="mt-2 muted">Longest streak: <span class="font-bold" data-longest-streak>0
+                                days</span></div>
+                    </div>
+                </div>
+
+                <div class="card-lg mt-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <div>
+                            <div class="section-title">Activity Heatmap</div>
+                            <div class="text-xs muted">Each square is one day. Hover for exact time.</div>
+                        </div>
+                        <div class="heatmap-legend text-xs muted">
+                            <span>Less</span>
+                            <span class="heatmap-swatch emerald-100"></span>
+                            <span class="heatmap-swatch emerald-300"></span>
+                            <span class="heatmap-swatch emerald-500"></span>
+                            <span>More</span>
+                        </div>
+                    </div>
+                    <div class="heatmap-grid">
+                        <div class="heatmap-cell emerald-100"></div>
+                        <div class="heatmap-cell emerald-100"></div>
+                        <div class="heatmap-cell emerald-100"></div>
+                        <div class="heatmap-cell emerald-100"></div>
+                        <div class="heatmap-cell emerald-100"></div>
+                        <div class="heatmap-cell emerald-100"></div>
+                        <div class="heatmap-cell emerald-100"></div>
+                        <div class="heatmap-cell emerald-100"></div>
+                        <div class="heatmap-cell emerald-100"></div>
+                        <div class="heatmap-cell emerald-100"></div>
+                        <div class="heatmap-cell emerald-100"></div>
+                        <div class="heatmap-cell emerald-100"></div>
+                        <div class="heatmap-cell emerald-100"></div>
+                        <div class="heatmap-cell emerald-100"></div>
+                        <div class="heatmap-cell emerald-100"></div>
+                        <div class="heatmap-cell emerald-100"></div>
+                        <div class="heatmap-cell emerald-100"></div>
+                        <div class="heatmap-cell emerald-100"></div>
+                        <div class="heatmap-cell emerald-100"></div>
+                        <div class="heatmap-cell emerald-100"></div>
+                        <div class="heatmap-cell emerald-100"></div>
+                        <div class="heatmap-cell emerald-100"></div>
+                        <div class="heatmap-cell emerald-100"></div>
+                        <div class="heatmap-cell emerald-100"></div>
+                        <div class="heatmap-cell emerald-100"></div>
+                        <div class="heatmap-cell emerald-100"></div>
+                        <div class="heatmap-cell emerald-100"></div>
+                        <div class="heatmap-cell emerald-100"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

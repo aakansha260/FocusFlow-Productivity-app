@@ -280,6 +280,29 @@ input:focus {
   word-break: break-all;
 }
 
+.download-links {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.download-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(110, 198, 255, 0.18);
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.download-link:hover {
+  background: rgba(110, 198, 255, 0.28);
+}
+
 .secondary-actions {
   display: flex;
   justify-content: center;
