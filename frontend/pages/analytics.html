@@ -116,36 +116,6 @@
             gap: 4px;
         }
 
-        .nav-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 10px 12px;
-            border-radius: 8px;
-            font-size: 14px;
-            color: #475569;
-            text-decoration: none;
-            transition: background 0.15s;
-        }
-
-        .dark .nav-item {
-            color: #94a3b8;
-        }
-
-        .nav-item.active {
-            background-color: #dbeafe;
-            color: #6161ff;
-            font-weight: 600;
-        }
-
-        .nav-item:not(.active):hover {
-            background-color: #f8fafc;
-        }
-
-        .dark .nav-item:not(.active):hover {
-            background-color: #1e293b;
-        }
-
         .sidebar-footer {
             padding: 24px 16px;
             border-top: 1px solid #E9ECEF;
@@ -710,16 +680,6 @@
         }
 
         @media (max-width: 768px) {
-            .sidebar {
-                transform: translateX(-100%);
-                transition: transform 0.3s ease;
-                z-index: 20;
-            }
-
-            .sidebar.open {
-                transform: translateX(0);
-            }
-
             .main-content {
                 margin-left: 0;
                 width: 100%;
@@ -752,72 +712,173 @@
                 font-size: 12px;
             }
         }
+
+        /* Sidebar (same as settings page) */
+        .sidebar {
+            width: 260px;
+            background-color: #FFFFFF;
+            border-right: 1px solid #E9ECEF;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 20;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+            transform: none !important;
+        }
+
+        .sidebar-logo {
+            padding: 1.75rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-bottom: 1px solid #f0f2f5;
+        }
+
+        .sidebar-logo h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #6161ff, #8b8bff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .nav-menu {
+            flex: 1;
+            padding: 2rem 1rem 1rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.7rem 1rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #4b5565 !important;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .nav-item .material-symbols-outlined {
+            font-size: 1.35rem;
+        }
+
+        .nav-item:hover {
+            background-color: #f5f3ff !important;
+            color: #6161ff !important;
+        }
+
+        .nav-item.active {
+            background-color: #fde4f6 !important;
+            color: #6161ff !important;
+            font-weight: 600;
+        }
+
+        .sidebar-footer {
+            padding: 1.5rem;
+            border-top: 1px solid #E9ECEF;
+            margin-top: auto;
+        }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.7rem 1rem;
+            border-radius: 12px;
+            color: #e26d6d;
+            font-weight: 500;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .logout-btn:hover {
+            background-color: #fff0f0;
+        }
+
+        .main-content {
+            margin-left: 260px;
+            flex: 1;
+            width: calc(100% - 260px);
+        }
+
+        @media (max-width: 760px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+        }
     </style>
 </head>
 
 <body>
     <div class="flex min-h-screen">
         <!-- Sidebar -->
-        <aside
-            class="w-64 bg-white dark:bg-slate-900 border-r border-border-gray dark:border-slate-800 flex flex-col fixed h-full">
-            <div class="p-6 flex items-center gap-3">
-                <div class=" flex items-center justify-center text-white">
-                </div>
-                <div>
-                    <h1 class="text-xl font-bold text-slate-900 dark:text-white leading-none">FocusFlow</h1>
-                </div>
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <h1>FocusFlow</h1>
             </div>
-            <nav class="flex-1 px-4 py-4 space-y-1">
-                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-                    href="/dashboard">
+            <nav class="nav-menu">
+                <a class="nav-item" href="/dashboard">
                     <span class="material-symbols-outlined">dashboard</span>
-                    <span class="text-sm">Dashboard</span>
+                    <span>Dashboard</span>
                 </a>
-                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-                    href="/focus">
+                <a class="nav-item" href="/focus">
                     <span class="material-symbols-outlined">target</span>
-                    <span class="text-sm">Focus</span>
+                    <span>Focus</span>
                 </a>
-                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-                    href="/web-rules">
+                <a class="nav-item" href="/web-rules">
                     <span class="material-symbols-outlined">language</span>
-                    <span class="text-sm">Web Rules</span>
+                    <span>Web Rules</span>
                 </a>
-                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-pink-100 text-primary font-semibold"
-                    href="/analytics">
-                    <span class="material-symbols-outlined">bar_chart</span>
-                    <span class="text-sm">Analytics</span>
+                <a class="nav-item active" href="/analytics">
+                    <span class="material-symbols-outlined">schedule</span>
+                    <span>Usage</span>
+                </a>
+                <a class="nav-item" href="/settings">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span>Settings</span>
                 </a>
             </nav>
-            <div class="px-4 py-6 border-t border-border-gray dark:border-slate-800 space-y-1">
-                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
-                    id="logoutButton" href="#">
+            <div class="sidebar-footer">
+                <a class="logout-btn" id="logoutButton" href="#">
                     <span class="material-symbols-outlined">logout</span>
-                    <span class="text-sm">Log Out</span>
+                    <span>Log Out</span>
                 </a>
-                <div class="">
-                </div>
             </div>
         </aside>
 
         <!-- Main content -->
-        <main class="ml-0 md:ml-64 flex-1">
+        <main class="main-content">
             <header class="header-bar">
                 <div class="header-left">
                     <h2>Analytics</h2>
                     <div class="last-updated" data-last-updated>Last updated --:--</div>
                 </div>
                 <div class="flex items-center gap-3">
-                    <select
-                        id="deviceSelect"
+                    <select id="deviceSelect"
                         class="text-xs font-bold bg-slate-50 dark:bg-slate-800 border-none rounded-lg focus:ring-0 cursor-pointer px-3 py-2">
                         <option>Loading devices...</option>
                     </select>
-                <div class="filter-buttons">
-                    <button class="filter-btn active" data-period="today">Today</button>
-                    <button class="filter-btn" data-period="week">Week</button>
-                    <button class="filter-btn" data-period="month">Month</button>
-                </div>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" data-period="today">Today</button>
+                        <button class="filter-btn" data-period="week">Week</button>
+                        <button class="filter-btn" data-period="month">Month</button>
+                    </div>
                 </div>
             </header>
 

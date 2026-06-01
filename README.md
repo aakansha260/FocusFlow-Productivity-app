@@ -1,16 +1,36 @@
 # FocusFlow
-
 FocusFlow is a local productivity tracker with:
-
 - a Flask backend
 - a desktop agent for app usage logging
 - a Chrome extension for site usage logging and site blocking
 - a frontend dashboard and analytics UI
 
+# Features
+- Secure user authentication and login system
+- Device connection and management
+- Focus mode to block distracting applications
+- Application usage timer and screen time limits
+- Website blocking functionality
+- Usage tracking and monitoring
+- Reports and analytics dashboard
+
+# Tech Stack
+# Frontend
+- React.js
+- HTML
+- CSS
+- JavaScript
+
+# Backend
+- Python
+- Flask
+
+# Database
+- MySQL
+
+
 ## What Is Already Included
-
 This repository already contains:
-
 - backend source
 - frontend source
 - Chrome extension source in `chrome_extension/`
@@ -44,7 +64,7 @@ http://127.0.0.1:5000
 
 Create an account, then add a device to generate an invite link.
 
-### 3. Run the macOS agent
+### 3. Run the macOS/windows agent
 
 Use the packaged binary with the invite link:
 

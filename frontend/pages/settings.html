@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FocusFlow | Settings - Clean Profile Style</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-soft: #f7f8ff;
+            --bg-warm: #fff8e8;
+            --text-main: #24323a;
+            --text-muted: #667784;
+            --primary: #5e66ff;
+            --primary-dark: #434ccd;
+            --primary-soft: #eceeff;
+            --line: #dfe5ee;
+            --card-border: #edf1f6;
+            --shadow-soft: 0 14px 35px rgba(30, 55, 90, 0.07);
+            --success: #1f8a5b;
+            --danger: #cf4f43;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(180deg, #faf7d4 0%, #ffffff 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        /* layout */
+        .flex-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ========== SIDEBAR (matches dashboard theme) ========== */
+        .sidebar {
+            width: 260px;
+            background-color: #FFFFFF;
+            border-right: 1px solid #E9ECEF;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 20;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+        }
+
+        .sidebar-logo {
+            padding: 1.75rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-bottom: 1px solid #f0f2f5;
+        }
+
+        .sidebar-logo h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #6161ff, #8b8bff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .nav-menu {
+            flex: 1;
+            padding: 2rem 1rem 1rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.7rem 1rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #4b5565;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .nav-item .material-symbols-outlined {
+            font-size: 1.35rem;
+        }
+
+        .nav-item:hover {
+            background-color: #f5f3ff;
+            color: #6161ff;
+        }
+
+        .nav-item.active {
+            background-color: #f8fbd2;
+            color: #6161ff;
+            font-weight: 600;
+        }
+
+        .sidebar-footer {
+            padding: 1.5rem;
+            border-top: 1px solid #E9ECEF;
+            margin-top: auto;
+        }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.7rem 1rem;
+            border-radius: 12px;
+            color: #e26d6d;
+            font-weight: 500;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .logout-btn:hover {
+            background-color: #fff0f0;
+        }
+
+        /* ========== MAIN CONTENT ========== */
+        .main-content {
+            margin-left: 260px;
+            flex: 1;
+            width: calc(100% - 260px);
+        }
+
+        /* header */
+        .top-header {
+            background: rgba(255, 255, 255, 0.82);
+            border-bottom: 1px solid var(--card-border);
+            padding: 0 2rem;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 15;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-title {
+            font-size: 0.95rem;
+            letter-spacing: 0.3px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .header-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e6e9ff, #f3f4ff);
+            border: 1px solid #dfe5ff;
+            box-shadow: 0 6px 16px rgba(73, 90, 210, 0.2);
+        }
+
+        .device-select {
+            background-color: #f8f9fc;
+            border: 1px solid #e2e6ea;
+            border-radius: 40px;
+            padding: 0.45rem 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #2c3e44;
+            cursor: pointer;
+            font-family: 'Inter', monospace;
+        }
+
+        .start-focus-btn {
+            background: #6161ff;
+            color: white;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 6px rgba(97, 97, 255, 0.2);
+        }
+
+        .start-focus-btn:hover {
+            background: #4a4ad4;
+            transform: scale(0.97);
+        }
+
+        /* ===== VERTICAL LAYOUT — one below the other ===== */
+        .settings-container {
+            max-width: 880px;
+            margin: 2.3rem auto 3rem;
+            padding: 0 2rem;
+        }
+
+        .welcome-section {
+            margin-bottom: 1.8rem;
+            background: linear-gradient(125deg, #ffffff 0%, #f7f8ff 95%);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 1.1rem 1.25rem;
+            box-shadow: 0 8px 22px rgba(50, 71, 120, 0.06);
+        }
+
+        .welcome-section h2 {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .welcome-section p {
+            color: var(--text-muted);
+            margin-top: 0.4rem;
+            font-size: 0.92rem;
+        }
+
+        /* each card — white, clean, stacked vertically */
+        .settings-card {
+            background: linear-gradient(165deg, #ffffff 0%, #fdfdff 100%);
+            border-radius: 1.5rem;
+            padding: 1.8rem 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid var(--card-border);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .settings-card::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 4px;
+            background: linear-gradient(90deg, #5e66ff 0%, #79b4ff 60%, #ffd279 100%);
+            opacity: 0.9;
+        }
+
+        .settings-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 36px rgba(30, 55, 90, 0.1);
+            border-color: #dce5f0;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #eff1f5;
+            padding-bottom: 0.9rem;
+        }
+
+        .card-header .material-symbols-outlined {
+            font-size: 1.8rem;
+            color: var(--primary);
+            background: #eef1ff;
+            padding: 6px;
+            border-radius: 14px;
+        }
+
+        .card-header h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1e2a32;
+        }
+
+        /* form elements */
+        .input-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #6f7e86;
+            display: block;
+            margin-bottom: 0.4rem;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 14px;
+            border: 1px solid var(--line);
+            background: #fbfdff;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(94, 102, 255, 0.18);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, #737aff 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 0.65rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+            box-shadow: 0 8px 20px rgba(94, 102, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, #646dea 100%);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #ffffff;
+            border: 1px solid var(--line);
+            padding: 0.6rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            color: #394957;
+            transition: 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: #f5f7fb;
+            border-color: #c5d0df;
+        }
+
+        .danger-zone {
+            margin-top: 1.6rem;
+            padding-top: 1.2rem;
+            border-top: 1px solid #ffe6e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .danger-text {
+            color: #e66464;
+            font-weight: 700;
+            font-size: 0.75rem;
+        }
+
+        /* toggle switch */
+        .toggle-switch {
+            width: 44px;
+            height: 24px;
+            background: #ccc;
+            border-radius: 30px;
+            display: inline-block;
+            position: relative;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .toggle-switch.active {
+            background: #6161ff;
+        }
+
+        .toggle-knob {
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 3px;
+            transition: 0.2s;
+        }
+
+        .toggle-switch.active .toggle-knob {
+            left: 21px;
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .block-list {
+            background: #f7f9ff;
+            border-radius: 18px;
+            padding: 0.8rem;
+            margin: 1rem 0;
+            border: 1px solid #e6ebf4;
+        }
+
+        .block-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #edeef2;
+            font-size: 0.85rem;
+        }
+
+        .block-item:last-child {
+            border-bottom: none;
+        }
+
+        .add-domain {
+            color: #6161ff;
+            font-weight: 600;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .badge {
+            background: #eef2ff;
+            padding: 2px 10px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        hr {
+            margin: 1rem 0;
+            border-color: #edeef2;
+        }
+
+        .device-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding: 0.7rem 0.25rem;
+            gap: 1rem;
+            border-bottom: 1px dashed #e6ebf4;
+        }
+
+        .device-row:last-child {
+            border-bottom: none;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #34c759;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+        }
+
+        .range-btn {
+            background: transparent;
+            border: none;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .range-btn.active-range {
+            background: #6161ff20;
+            font-weight: 700;
+            color: #2F3E46;
+        }
+
+        .inline-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .device-name-field {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex: 1;
+        }
+
+        .device-name-input {
+            flex: 1;
+            max-width: 320px;
+        }
+
+        .device-badge {
+            background: #e7f6ee;
+            color: #1f7a4d;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .allowlist-section {
+            background: #f8f9fc;
+            border: 1px solid #e2e6ed;
+            border-radius: 16px;
+            padding: 0.9rem 1rem;
+            margin-top: 1rem;
+        }
+
+        .allowlist-header {
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            color: #6f7e86;
+            margin-bottom: 0.6rem;
+        }
+
+        .allow-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #e7eaf0;
+            font-size: 0.85rem;
+        }
+
+        .allow-item:last-child {
+            border-bottom: none;
+        }
+
+        .password-field {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .password-toggle {
+            cursor: pointer;
+            font-size: 1.1rem;
+            color: #6f7e86;
+            background: #f1f3f9;
+            border-radius: 10px;
+            padding: 6px;
+        }
+
+        /* language row */
+        .language-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.7rem 0;
+            border-bottom: 1px solid #f0e5d6;
+        }
+
+        .lang-name {
+            font-weight: 500;
+        }
+
+        .lang-level {
+            font-size: 0.8rem;
+            color: #7f6e54;
+        }
+
+        .add-language {
+            margin-top: 1rem;
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .add-language select,
+        .add-language button {
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            border: 1px solid #e0d0b8;
+            background: white;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            margin-top: 0.5rem;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-item input {
+            width: 18px;
+            height: 18px;
+            accent-color: #6161ff;
+        }
+
+        .checkbox-item label {
+            margin: 0;
+            font-weight: 500;
+            text-transform: none;
+            font-size: 0.85rem;
+            color: #4a5a62;
+        }
+
+        .critical-card {
+            background: linear-gradient(155deg, #fff 0%, #fffbf9 100%);
+            border-radius: 1.5rem;
+            padding: 1.8rem 2rem;
+            margin-top: 0.5rem;
+            border: 1px solid #ffe2d5;
+            box-shadow: 0 12px 28px rgba(155, 80, 55, 0.08);
+        }
+
+        .critical-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #e66464;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .critical-actions {
+            display: flex;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-danger {
+            background: #fff3ef;
+            border: 1px solid #f3cfbc;
+            padding: 0.6rem 1.4rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            color: #c46a52;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-danger:hover {
+            background: #ffe8e0;
+        }
+
+        .toast-stack {
+            position: fixed;
+            right: 1.25rem;
+            top: 1rem;
+            width: min(360px, calc(100vw - 2rem));
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            z-index: 1200;
+            pointer-events: none;
+        }
+
+        .toast {
+            background: #ffffff;
+            border: 1px solid #e8edf5;
+            border-left: 4px solid var(--primary);
+            border-radius: 14px;
+            box-shadow: 0 12px 26px rgba(24, 41, 64, 0.15);
+            padding: 0.75rem 0.85rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.65rem;
+            pointer-events: auto;
+            animation: toast-slide-in 0.25s ease;
+        }
+
+        .toast.success {
+            border-left-color: var(--success);
+        }
+
+        .toast.error {
+            border-left-color: var(--danger);
+        }
+
+        .toast .material-symbols-outlined {
+            font-size: 1.1rem;
+            margin-top: 1px;
+        }
+
+        .toast.success .material-symbols-outlined {
+            color: var(--success);
+        }
+
+        .toast.error .material-symbols-outlined {
+            color: var(--danger);
+        }
+
+        .toast-content {
+            flex: 1;
+            color: #30414e;
+            font-size: 0.86rem;
+            line-height: 1.35;
+        }
+
+        .toast-close {
+            border: none;
+            background: transparent;
+            color: #7f90a0;
+            cursor: pointer;
+            font-size: 1rem;
+            line-height: 1;
+            padding: 2px;
+        }
+
+        .toast-hide {
+            animation: toast-fade-out 0.2s ease forwards;
+        }
+
+        @keyframes toast-slide-in {
+            from {
+                opacity: 0;
+                transform: translateY(-6px) scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes toast-fade-out {
+            from {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            to {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+        }
+
+        @media (max-width: 760px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .settings-container {
+                padding: 0 1rem;
+            }
+
+            .device-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.6rem;
+            }
+
+            .device-name-input {
+                max-width: 100%;
+            }
+
+            .toast-stack {
+                right: 0.7rem;
+                top: 0.7rem;
+                width: calc(100vw - 1.4rem);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="flex-layout">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <h1>FocusFlow</h1>
+            </div>
+            <nav class="nav-menu">
+                <a class="nav-item" href="/dashboard">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span>Dashboard</span>
+                </a>
+                <a class="nav-item" href="/focus">
+                    <span class="material-symbols-outlined">target</span>
+                    <span>Focus</span>
+                </a>
+                <a class="nav-item" href="/web-rules">
+                    <span class="material-symbols-outlined">language</span>
+                    <span>Web Rules</span>
+                </a>
+                <a class="nav-item" href="/analytics">
+                    <span class="material-symbols-outlined">schedule</span>
+                    <span>Usage</span>
+                </a>
+                <a class="nav-item active" href="/settings">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span>Settings</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <a class="logout-btn" id="logoutButton" href="#">
+                    <span class="material-symbols-outlined">logout</span>
+                    <span>Log Out</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main content -->
+        <main class="main-content">
+
+            <!-- HEADER -->
+            <header class="top-header">
+                <div class="header-title">Personalize your FocusFlow experience</div>
+
+                <div style="display: flex; align-items: center; gap: 1rem;">
+
+                    <div class="header-avatar"></div>
+                </div>
+            </header>
+
+            <!-- SETTINGS -->
+            <div class="settings-container">
+
+                <div class="welcome-section">
+                    <h2>Settings & Preferences</h2>
+                    <p>Keep your account, devices, and focus rules in sync from one place.</p>
+                </div>
+
+                <!-- ACCOUNT -->
+                <div class="settings-card">
+                    <div class="card-header">
+                        <span class="material-symbols-outlined">person</span>
+                        <h3>Account Information</h3>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Full Name</label>
+                        <input type="text" id="fullNameInput">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Email Address</label>
+                        <input type="email" id="emailInput">
+                    </div>
+
+                    <div class="inline-buttons">
+                        <button class="btn-primary" id="updateProfileBtn">Update Profile</button>
+                        <button class="btn-secondary" id="changePwdBtn">Change Password</button>
+                    </div>
+                </div>
+
+                <!-- DEVICE MANAGEMENT CARD -->
+                <div class="settings-card">
+                    <div class="card-header">
+                        <span class="material-symbols-outlined">devices</span>
+                        <h3>Devices</h3>
+                        <span class="badge" style="margin-left: auto;">ACTIVE</span>
+                    </div>
+
+                    <!-- Add this ID -->
+                    <div id="deviceContainer">
+                        <!-- Devices will be injected here dynamically -->
+                    </div>
+                </div>
+
+                <!-- BLOCKLIST -->
+                <div class="settings-card">
+                    <div class="card-header">
+                        <span class="material-symbols-outlined">block</span>
+                        <h3>Focus Blocking</h3>
+                    </div>
+
+                    <div class="block-list" id="blockListContainer"></div>
+
+                    <div class="add-domain" id="addDomainBtn">
+                        <span class="material-symbols-outlined" style="font-size: 1rem;">add</span>
+                        ADD DOMAIN / APP
+                    </div>
+
+                    <button class="btn-secondary" style="width:100%; margin-top: 16px;" id="manageAllowlistBtn">
+                        MANAGE ALLOWLIST
+                    </button>
+
+                    <div id="allowlistSection" class="allowlist-section" style="display: none;">
+                        <div class="allowlist-header">Allowed Sites & Apps</div>
+                        <div id="allowlistContainer"></div>
+                    </div>
+                </div>
+
+                <!-- PASSWORD -->
+                <div class="settings-card" id="changePasswordSection">
+                    <div class="card-header">
+                        <span class="material-symbols-outlined">lock</span>
+                        <h3>Change Password</h3>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Old password</label>
+                        <input type="password" id="oldPassword">
+                    </div>
+
+                    <div class="input-group">
+                        <label>New password</label>
+                        <input type="password" id="newPassword">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Confirm password</label>
+                        <input type="password" id="confirmPassword">
+                    </div>
+
+                    <div class="inline-buttons">
+                        <button class="btn-primary" id="changePwdFormBtn">Update password</button>
+                    </div>
+                </div>
+
+                <!-- CRITICAL -->
+                <div class="critical-card">
+                    <div class="critical-title">
+                        <span class="material-symbols-outlined">warning</span>
+                        <span>Critical zone</span>
+                    </div>
+
+                    <div class="critical-actions">
+                        <button id="resetAllDataBtn" class="btn-danger">Delete all data</button>
+                        <button id="deleteAccountFinalBtn" class="btn-danger">Delete account</button>
+                        <button id="logoutAllDevicesBtn" class="btn-danger">Sign out</button>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+    <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            const authToken = sessionStorage.getItem('focusflow_token') || localStorage.getItem('focusflow_token');
+
+            if (!authToken) {
+                window.location.href = '/';
+                return;
+            }
+
+            const toastStack = document.getElementById('toastStack');
+
+            function showToast(message, type = 'success', duration = 3200) {
+                if (!toastStack || !message) return;
+
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.innerHTML = `
+                    <span class="material-symbols-outlined">${type === 'error' ? 'error' : 'check_circle'}</span>
+                    <div class="toast-content">${message}</div>
+                    <button class="toast-close" aria-label="Dismiss notification">&times;</button>
+                `;
+
+                const dismiss = () => {
+                    toast.classList.add('toast-hide');
+                    setTimeout(() => toast.remove(), 180);
+                };
+
+                toast.querySelector('.toast-close').addEventListener('click', dismiss);
+                toastStack.appendChild(toast);
+                setTimeout(dismiss, duration);
+            }
+
+            function showError(error, fallback = 'Something went wrong') {
+                const message = error && error.message ? error.message : fallback;
+                showToast(message, 'error');
+            }
+
+            window.apiCall = async function (endpoint, method = 'GET', data = null) {
+                const res = await fetch(`${window.location.origin}${endpoint}`, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: data ? JSON.stringify(data) : null
+                });
+
+                const result = await res.json();
+                if (!res.ok) throw new Error(result.message || 'API failed');
+                return result;
+            };
+
+            /* =========================
+               LOAD SETTINGS
+            ========================= */
+            async function loadSettings() {
+                try {
+                    const data = await window.apiCall('/api/settings');
+                    let primaryDeviceId = null;
+
+                    try {
+                        const primary = await window.apiCall('/api/devices/primary-credentials');
+                        primaryDeviceId = primary && primary.device ? primary.device.id : null;
+                    } catch (e) {
+                        primaryDeviceId = null;
+                    }
+                    if (!primaryDeviceId && Array.isArray(data.devices) && data.devices.length) {
+                        primaryDeviceId = data.devices[0].id;
+                    }
+
+                    // PROFILE
+                    document.getElementById('fullNameInput').value = data.profile.name || '';
+                    document.getElementById('emailInput').value = data.profile.email || '';
+
+                    // BLOCKLIST
+                    renderBlocklist(data.blocklist || []);
+
+                    // DEVICES
+                    renderDevices(data.devices || [], primaryDeviceId);
+
+                } catch (err) {
+                    showError(err, 'Failed to load settings');
+                }
+            }
+
+            /* =========================
+               PROFILE EDIT FLOW
+            ========================= */
+            let isEditing = false;
+
+            const nameInput = document.getElementById('fullNameInput');
+            const emailInput = document.getElementById('emailInput');
+            const updateBtn = document.getElementById('updateProfileBtn');
+
+            nameInput.disabled = true;
+            emailInput.disabled = true;
+            updateBtn.textContent = 'Edit Profile';
+
+            updateBtn.addEventListener('click', async () => {
+                if (!isEditing) {
+                    nameInput.disabled = false;
+                    emailInput.disabled = false;
+                    updateBtn.textContent = 'Save Changes';
+                    isEditing = true;
+                } else {
+                    try {
+                        await window.apiCall('/api/settings/profile', 'PUT', {
+                            name: nameInput.value,
+                            email: emailInput.value
+                        });
+
+                        showToast('Profile updated successfully');
+
+                        nameInput.disabled = true;
+                        emailInput.disabled = true;
+                        updateBtn.textContent = 'Edit Profile';
+                        isEditing = false;
+
+                    } catch (err) {
+                        showError(err);
+                    }
+                }
+            });
+
+            /* =========================
+               SCROLL TO PASSWORD
+            ========================= */
+            document.getElementById('changePwdBtn').addEventListener('click', () => {
+                document.getElementById('changePasswordSection').scrollIntoView({ behavior: 'smooth' });
+            });
+
+            /* =========================
+               BLOCKLIST RENDER
+            ========================= */
+            function renderBlocklist(list) {
+                const container = document.getElementById('blockListContainer');
+                container.innerHTML = '';
+
+                list.forEach(site => {
+                    const div = document.createElement('div');
+                    div.className = 'block-item';
+                    div.innerHTML = `
+                <span>${site.item}</span>
+                <span class="remove-block" data-id="${site.id}" style="cursor:pointer;">✕</span>
+            `;
+                    container.appendChild(div);
+                });
+
+                // REMOVE
+                document.querySelectorAll('.remove-block').forEach(el => {
+                    el.addEventListener('click', async () => {
+                        const id = el.dataset.id;
+                        if (!confirm('Remove this site?')) return;
+
+                        try {
+                            await window.apiCall(`/api/websites/${id}`, 'DELETE');
+                            el.closest('.block-item').remove();
+                            showToast('Removed from blocklist');
+                        } catch (e) {
+                            showError(e, 'Failed to remove site');
+                        }
+                    });
+                });
+            }
+
+            /* =========================
+               ADD DOMAIN (FIXED)
+            ========================= */
+            document.getElementById('addDomainBtn').addEventListener('click', async () => {
+                let domain = prompt('Enter domain (e.g. instagram.com)');
+                if (!domain) return;
+
+                // NORMALIZE
+                domain = domain
+                    .replace('https://', '')
+                    .replace('http://', '')
+                    .replace('www.', '')
+                    .trim()
+                    .toLowerCase();
+
+                // EXACT MATCH CHECK
+                const existing = Array.from(document.querySelectorAll('.block-item'))
+                    .some(el => el.innerText.trim().toLowerCase() === domain);
+
+                if (existing) {
+                    showToast('This domain is already blocked', 'error');
+                    return;
+                }
+
+                try {
+                    await window.apiCall('/api/websites', 'POST', {
+                        name: domain,
+                        rule: 'block'
+                    });
+
+                    await loadSettings();
+                    showToast('Site blocked successfully');
+
+                } catch (err) {
+                    showError(err);
+                }
+            });
+
+            /* =========================
+               DEVICES (FIXED)
+            ========================= */
+            const deviceNameOverridesKey = 'focusflow_device_name_overrides';
+
+            function getDeviceNameOverrides() {
+                try {
+                    return JSON.parse(localStorage.getItem(deviceNameOverridesKey)) || {};
+                } catch (e) {
+                    return {};
+                }
+            }
+
+            function setDeviceNameOverride(deviceId, name) {
+                const overrides = getDeviceNameOverrides();
+                overrides[deviceId] = name;
+                localStorage.setItem(deviceNameOverridesKey, JSON.stringify(overrides));
+            }
+
+            function renderDevices(devices, activeDeviceId = null) {
+                const container = document.getElementById('deviceContainer');
+
+                if (!container) return;
+
+                container.querySelectorAll('.device-row').forEach(e => e.remove());
+
+                if (!devices.length) {
+                    const empty = document.createElement('div');
+                    empty.className = 'block-item';
+                    empty.textContent = 'No devices connected yet.';
+                    container.appendChild(empty);
+                    return;
+                }
+
+                const overrides = getDeviceNameOverrides();
+
+                devices.forEach(device => {
+                    const row = document.createElement('div');
+                    row.className = 'device-row';
+                    const isCurrent = activeDeviceId && Number(activeDeviceId) === Number(device.id);
+                    const displayName = overrides[device.id] || device.name || 'Unnamed device';
+
+                    row.innerHTML = `
+                <div class="device-name-field">
+                    <input class="device-name-input" type="text" value="${displayName}">
+                    ${isCurrent ? '<span class="device-badge">Current device</span>' : ''}
+                </div>
+                <div style="display:flex; align-items:center; gap: 0.6rem;">
+                    <div><span class="status-dot"></span>${device.status || 'Active'}</div>
+                    <button class="btn-secondary device-save-btn" data-device-id="${device.id}" style="padding: 0.4rem 0.9rem;">Save Name</button>
+                </div>
+            `;
+
+                    container.appendChild(row);
+
+                    const input = row.querySelector('.device-name-input');
+                    const saveBtn = row.querySelector('.device-save-btn');
+
+                    saveBtn.addEventListener('click', () => {
+                        const nextName = input.value.trim();
+                        if (!nextName) {
+                            showToast('Device name cannot be empty', 'error');
+                            return;
+                        }
+                        setDeviceNameOverride(device.id, nextName);
+                        saveBtn.textContent = 'Saved';
+                        showToast('Device name saved');
+                        setTimeout(() => {
+                            saveBtn.textContent = 'Save Name';
+                        }, 900);
+                    });
+
+                    input.addEventListener('keydown', (event) => {
+                        if (event.key === 'Enter') {
+                            event.preventDefault();
+                            saveBtn.click();
+                        }
+                    });
+                });
+            }
+
+            /* =========================
+               PASSWORD CHANGE
+            ========================= */
+            document.getElementById('changePwdFormBtn').addEventListener('click', async () => {
+                const oldPassword = document.getElementById('oldPassword').value;
+                const newPassword = document.getElementById('newPassword').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+
+                if (!oldPassword || !newPassword || !confirmPassword) {
+                    showToast('All fields are required', 'error');
+                    return;
+                }
+
+                if (newPassword !== confirmPassword) {
+                    showToast('Passwords do not match', 'error');
+                    return;
+                }
+
+                try {
+                    await window.apiCall('/api/settings/password', 'POST', {
+                        oldPassword,
+                        newPassword,
+                        confirmPassword
+                    });
+
+                    showToast('Password updated successfully');
+
+                    document.getElementById('oldPassword').value = '';
+                    document.getElementById('newPassword').value = '';
+                    document.getElementById('confirmPassword').value = '';
+
+                } catch (err) {
+                    showError(err);
+                }
+            });
+
+            /* =========================
+               PASSWORD TOGGLE (CLEAN)
+            ========================= */
+            document.querySelectorAll('input[type="password"]').forEach(input => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'password-field';
+
+                input.parentNode.insertBefore(wrapper, input);
+                wrapper.appendChild(input);
+
+                const icon = document.createElement('span');
+                icon.textContent = 'visibility';
+                icon.className = 'material-symbols-outlined password-toggle';
+
+                wrapper.appendChild(icon);
+
+                icon.addEventListener('click', () => {
+                    input.type = input.type === 'password' ? 'text' : 'password';
+                });
+            });
+
+            /* =========================
+               CRITICAL ACTIONS
+            ========================= */
+            document.getElementById('resetAllDataBtn').addEventListener('click', async () => {
+                if (!confirm('Delete ALL your data?')) return;
+
+                await window.apiCall('/api/settings/reset', 'POST');
+                showToast('All data has been reset');
+                location.reload();
+            });
+
+            document.getElementById('deleteAccountFinalBtn').addEventListener('click', async () => {
+                if (!confirm('Delete account permanently?')) return;
+
+                await window.apiCall('/api/settings/account', 'DELETE');
+
+                localStorage.clear();
+                sessionStorage.clear();
+                window.location.href = '/';
+            });
+
+            document.getElementById('logoutAllDevicesBtn').addEventListener('click', () => {
+                localStorage.clear();
+                sessionStorage.clear();
+                window.location.href = '/';
+            });
+
+            const logoutButton = document.getElementById('logoutButton');
+            if (logoutButton) {
+                logoutButton.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    localStorage.clear();
+                    sessionStorage.clear();
+                    window.location.href = '/';
+                });
+            }
+
+            /* =========================
+               ALLOWLIST MANAGEMENT
+            ========================= */
+            const manageAllowlistBtn = document.getElementById('manageAllowlistBtn');
+            const allowlistSection = document.getElementById('allowlistSection');
+            const allowlistContainer = document.getElementById('allowlistContainer');
+
+            async function loadAllowlist() {
+                const items = [];
+
+                try {
+                    const sites = await window.apiCall('/api/websites');
+                    (sites || [])
+                        .filter(site => String(site.rule || '').toLowerCase() === 'allow')
+                        .forEach(site => {
+                            items.push({
+                                source: 'website',
+                                id: site.id,
+                                name: site.name || site.domain || ''
+                            });
+                        });
+                } catch (err) {
+                    showError(err, 'Failed to load website allowlist');
+                }
+
+                try {
+                    const apps = await window.apiCall('/api/apps');
+                    (apps || [])
+                        .filter(app => String(app.rule || '').toLowerCase() === 'allow')
+                        .forEach(app => {
+                            items.push({
+                                source: 'app',
+                                id: app.id,
+                                name: app.name || app.appName || ''
+                            });
+                        });
+                } catch (e) {
+                    // App endpoint may not exist in current backend.
+                }
+
+                renderAllowlist(items);
+            }
+
+            function renderAllowlist(list) {
+                allowlistContainer.innerHTML = '';
+
+                if (!list.length) {
+                    const empty = document.createElement('div');
+                    empty.className = 'block-item';
+                    empty.textContent = 'No allowed sites/apps found.';
+                    allowlistContainer.appendChild(empty);
+                    return;
+                }
+
+                list.forEach(item => {
+                    const row = document.createElement('div');
+                    row.className = 'allow-item';
+                    const label = item.name || '';
+                    row.innerHTML = `
+                        <span>${label}</span>
+                        <button class="btn-secondary allow-block-btn" data-source="${item.source}" data-id="${item.id}" data-name="${label}" style="padding: 0.4rem 0.9rem;">Block</button>
+                    `;
+                    allowlistContainer.appendChild(row);
+                });
+
+                allowlistContainer.querySelectorAll('.allow-block-btn').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const source = btn.dataset.source;
+                        const itemId = btn.dataset.id;
+                        const name = btn.dataset.name;
+                        if (!confirm(`Block ${name}?`)) return;
+
+                        try {
+                            if (source === 'app') {
+                                await window.apiCall('/api/apps', 'POST', {
+                                    id: itemId,
+                                    name,
+                                    rule: 'block'
+                                });
+                            } else {
+                                await window.apiCall('/api/websites', 'POST', {
+                                    id: itemId,
+                                    name,
+                                    rule: 'block'
+                                });
+                            }
+                            await loadSettings();
+                            await loadAllowlist();
+                            showToast(`Blocked ${name}`);
+                        } catch (err) {
+                            showError(err);
+                        }
+                    });
+                });
+            }
+
+            manageAllowlistBtn.addEventListener('click', async () => {
+                if (allowlistSection.style.display === 'none') {
+                    allowlistSection.style.display = 'block';
+                    await loadAllowlist();
+                } else {
+                    allowlistSection.style.display = 'none';
+                }
+            });
+
+            /* =========================
+               FALLBACK HANDLERS (ROBUST)
+            ========================= */
+            document.addEventListener('click', async (event) => {
+                const allowBtn = event.target.closest('#manageAllowlistBtn');
+                if (allowBtn) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    if (allowlistSection.style.display === 'none') {
+                        allowlistSection.style.display = 'block';
+                        await loadAllowlist();
+                    } else {
+                        allowlistSection.style.display = 'none';
+                    }
+                    return;
+                }
+
+                const saveBtn = event.target.closest('.device-save-btn');
+                if (!saveBtn) return;
+
+                event.preventDefault();
+                event.stopPropagation();
+
+                const row = saveBtn.closest('.device-row');
+                const input = row ? row.querySelector('.device-name-input') : null;
+                const deviceId = saveBtn.dataset.deviceId;
+                if (!input || !deviceId) return;
+
+                const nextName = input.value.trim();
+                if (!nextName) {
+                    showToast('Device name cannot be empty', 'error');
+                    return;
+                }
+
+                setDeviceNameOverride(deviceId, nextName);
+                saveBtn.textContent = 'Saved';
+                showToast('Device name saved');
+                setTimeout(() => {
+                    saveBtn.textContent = 'Save Name';
+                }, 900);
+            }, true);
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key !== 'Enter') return;
+                const input = event.target.closest('.device-name-input');
+                if (!input) return;
+                const row = input.closest('.device-row');
+                const saveBtn = row ? row.querySelector('.device-save-btn') : null;
+                if (!saveBtn) return;
+                event.preventDefault();
+                saveBtn.click();
+            }, true);
+
+            /* =========================
+               INIT
+            ========================= */
+            loadSettings();
+
+        });
+    </script>
+</body>
+
+</html>

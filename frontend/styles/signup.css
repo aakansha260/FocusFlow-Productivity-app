@@ -20,9 +20,14 @@ body {
 }
 
 .logo h2 {
-    font-size: 25px;
+    font-size: 1.5rem;
     font-weight: 800;
-    color: #000000;
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #6161ff, #8b8bff);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    letter-spacing: -0.3px;
 }
 
 .container {

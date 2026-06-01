@@ -5,19 +5,46 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Add Device - FocusFlow</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600&family=Pacifico&display=swap">
+<link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+    rel="stylesheet">
 <script src="https://unpkg.com/lucide@latest"></script>
 <link rel="stylesheet" href="/styles/add-device.css">
 </head>
 <body>
-<div class="sidebar">
-    <div class="logo">Focus Flow</div>
-
-    <div class="nav-item"><i data-lucide="layout-dashboard"></i>Dashboard</div>
-    <div class="nav-item active"><i data-lucide="plus-circle"></i>Add Device</div>
-    <div class="nav-item"><i data-lucide="monitor"></i>Devices</div>
-    <a class="nav-item" href="/analytics"><i data-lucide="bar-chart-3"></i>Analytics</a>
-    <div class="nav-item"><i data-lucide="settings"></i>Settings</div>
-</div>
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <h1>FocusFlow</h1>
+    </div>
+    <nav class="nav-menu">
+        <a class="nav-item" href="/dashboard">
+            <span class="material-symbols-outlined">dashboard</span>
+            <span>Dashboard</span>
+        </a>
+        <a class="nav-item" href="/focus">
+            <span class="material-symbols-outlined">target</span>
+            <span>Focus</span>
+        </a>
+        <a class="nav-item" href="/web-rules">
+            <span class="material-symbols-outlined">language</span>
+            <span>Web Rules</span>
+        </a>
+        <a class="nav-item" href="/analytics">
+            <span class="material-symbols-outlined">schedule</span>
+            <span>Usage</span>
+        </a>
+        <a class="nav-item" href="/settings">
+            <span class="material-symbols-outlined">settings</span>
+            <span>Settings</span>
+        </a>
+    </nav>
+    <div class="sidebar-footer">
+        <a class="logout-btn" href="#" id="logoutButton">
+            <span class="material-symbols-outlined">logout</span>
+            <span>Log Out</span>
+        </a>
+    </div>
+</aside>
 
 <div class="main">
     <div class="card" id="deviceCard">
@@ -83,7 +110,6 @@
 
             <div class="secondary-actions">
                 <a class="secondary-link" href="/dashboard">Back to dashboard</a>
-                <button class="logout-button" id="logoutButton" type="button">Log out</button>
             </div>
         </div>
     </div>

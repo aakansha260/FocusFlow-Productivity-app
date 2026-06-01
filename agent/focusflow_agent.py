@@ -13,6 +13,9 @@ from pathlib import Path
 import urllib.error
 import urllib.parse
 import urllib.request
+import win32gui
+import win32process
+import psutil
 
 
 AGENT_VERSION = "0.1.0"
@@ -44,6 +47,23 @@ DEFAULT_IGNORED_APPS = {
     "powershell.exe",
     "cmd.exe",
 }
+
+def get_active_app():
+    try:
+        hwnd = win32gui.GetForegroundWindow()
+        _, pid = win32process.GetWindowThreadProcessId(hwnd)
+        process = psutil.Process(pid)
+        name = process.name().lower()
+
+        if name == "applicationframehost.exe":
+            title = win32gui.GetWindowText(hwnd).strip()
+            return title.lower() or name, title or name
+        
+        return name, name
+    except Exception as e:
+        print("Error getting active app:", e)
+        return None, None
+
 
 
 def extract_token(raw_value):
@@ -338,7 +358,9 @@ def log_active_app(base_url, device_id, agent_key, app_identifier, app_name, dur
             }
         ],
     }
-    return post_json(f"{base_url}/api/usage/log", payload)
+    response = post_json(f"{base_url}/api/usage/log", payload)
+    print("USAGE RESPONSE:", response)
+    return response
 
 
 def format_app_label(app_identifier, app_name):
@@ -482,7 +504,8 @@ def run_agent(raw_invite_value, autostart_mode=False):
     )
     last_usage_sent_at = time.time()
     last_rules_sync_at = 0.0
-    current_app_identifier, current_app_name = get_frontmost_app()
+    #current_app_identifier, current_app_name = get_active_app()
+    current_app_identifier, current_app_name = get_active_app()
     if is_ignored_app(current_app_identifier, current_app_name):
         current_app_identifier, current_app_name = None, None
     agent_started_at = time.time()
@@ -543,7 +566,9 @@ def run_agent(raw_invite_value, autostart_mode=False):
                     print(f"Rule sync network error: {exc}")
                 except Exception as exc:
                     print(f"Rule sync unexpected error: {exc}")
-            app_identifier, app_name = get_frontmost_app()
+            #app_identifier, app_name = get_frontmost_app()
+            app_identifier, app_name = get_active_app()
+            print("DEBUG → detected app:", app_identifier)
             if is_ignored_app(app_identifier, app_name):
                 app_identifier, app_name = None, None
             if app_identifier != current_app_identifier:

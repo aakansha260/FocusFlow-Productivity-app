@@ -5,8 +5,19 @@ import stat
 import urllib.parse
 import zipfile
 
-from flask import Flask, abort, jsonify, request, send_file, send_from_directory
+from flask import Flask, abort, jsonify, request, send_file, send_from_directory,g
 from flask_cors import CORS
+from middleware.jwt_middleware import token_required
+from controllers.auth_controller import (
+    get_user_settings,
+    update_profile,
+    change_password,
+    delete_account,
+    reset_all_data,
+    get_websites,
+    add_website,
+    remove_website
+)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = BASE_DIR / "frontend"
@@ -137,6 +148,10 @@ def create_app():
             as_attachment=True,
             download_name="focusflow-chrome-extension.zip",
         )
+    
+    @app.route("/settings")
+    def settings_page():
+        return send_from_directory(app.static_folder, "pages/settings.html")
 
     @app.route("/downloads/focusflow-agent/macos")
     def download_agent_macos():
@@ -250,6 +265,48 @@ def create_app():
     @app.route("/health")
     def health():
         return jsonify({"message": "FocusFlow backend is running"})
+    
+    # Add these routes to your app.py, after your existing routes like /app-rules, /web-rules, etc.
+
+    @app.route("/api/settings", methods=["GET"])
+    @token_required
+    def settings_get():
+        return get_user_settings(g.current_user)
+
+    @app.route("/api/settings/profile", methods=["PUT"])
+    @token_required
+    def settings_update_profile():
+        return update_profile(g.current_user)
+
+    @app.route("/api/settings/password", methods=["POST"])
+    @token_required
+    def settings_change_password():
+        return change_password(g.current_user)
+
+    @app.route("/api/settings/account", methods=["DELETE"])
+    @token_required
+    def settings_delete_account():
+        return delete_account(g.current_user)
+
+    @app.route("/api/settings/reset", methods=["POST"])
+    @token_required
+    def settings_reset_data():
+        return reset_all_data(g.current_user)
+    
+    @app.route("/api/websites", methods=["GET"])
+    @token_required
+    def websites_get():
+        return get_websites(g.current_user)
+
+    @app.route("/api/websites", methods=["POST"])
+    @token_required
+    def websites_add():
+        return add_website(g.current_user)
+
+    @app.route("/api/websites/<int:website_id>", methods=["DELETE"])
+    @token_required
+    def websites_delete(website_id):
+        return remove_website(g.current_user, website_id)
 
     return app
 

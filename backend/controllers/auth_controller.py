@@ -1328,6 +1328,7 @@ def log_usage():
                 or entry.get("appName")
                 or entry.get("name")
             )
+            print("Incoming app:", identifier) 
             if not identifier or identifier.lower() not in allowed_app_identifiers:
                 skipped_apps_not_in_catalog += 1
                 continue
@@ -3076,6 +3077,217 @@ def build_dashboard_analytics(device_id, period="today", debug=False):
             cursor.close()
         if connection is not None and connection.is_connected():
             connection.close()
+
+def get_user_settings(current_user):
+    """Get user settings from existing tables"""
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+        
+        # Get user profile
+        cursor.execute("SELECT id, name, email, created_at FROM users WHERE id = %s", (current_user["id"],))
+        user = cursor.fetchone()
+        
+        # Get devices
+        devices = get_active_devices_for_user(current_user["id"])
+        
+        # Get website blocklist from website_rules
+        blocklist = []
+        device_id = get_primary_device_id(current_user)
+        if device_id and table_exists(cursor, "website_rules"):
+            cursor.execute("""
+                SELECT rule_id as id, domain as item, 'website' as type
+                FROM website_rules
+                WHERE device_id = %s AND rule_type = 'block'
+            """, (device_id,))
+            blocklist = cursor.fetchall()
+        
+        return jsonify({
+            "profile": {
+                "name": user.get("name"),
+                "email": user.get("email"),
+                "memberSince": user["created_at"].isoformat() if user.get("created_at") else None
+            },
+            "blocklist": blocklist,
+            "devices": devices
+        })
+    finally:
+        if cursor: cursor.close()
+        if connection and connection.is_connected(): connection.close()
+
+
+def update_profile(current_user):
+    """Update user profile"""
+    data = request.get_json(silent=True) or {}
+    name = normalize_name(data.get("name"))
+    email = normalize_email(data.get("email"))
+    
+    if not name or not email:
+        return json_error("Name and email are required", 400)
+    
+    if not is_valid_email(email):
+        return json_error("Invalid email address", 400)
+    
+    # Check if email is taken by another user
+    existing = get_user_by_email(email)
+    if existing and existing["id"] != current_user["id"]:
+        return json_error("Email already in use", 409)
+    
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
+        cursor.execute(
+            "UPDATE users SET name = %s, email = %s WHERE id = %s",
+            (name, email, current_user["id"])
+        )
+        connection.commit()
+        return jsonify({"message": "Profile updated successfully"})
+    except Error as e:
+        return json_error(f"Failed to update profile: {str(e)}", 500)
+    finally:
+        if cursor: cursor.close()
+        if connection and connection.is_connected(): connection.close()
+
+def change_password(current_user):
+    """Change user password"""
+    data = request.get_json(silent=True) or {}
+    old_password = data.get("oldPassword")
+    new_password = data.get("newPassword")
+    confirm_password = data.get("confirmPassword")
+    
+    if not old_password or not new_password or not confirm_password:
+        return json_error("All password fields are required", 400)
+    
+    if new_password != confirm_password:
+        return json_error("New passwords do not match", 400)
+    
+    if len(new_password) < 8:
+        return json_error("Password must be at least 8 characters", 400)
+    
+    # Verify old password
+    user = get_user_by_id(current_user["id"])
+    if not user or not user.get("password_hash"):
+        return json_error("Cannot change password for Google-authenticated account", 400)
+    
+    if not bcrypt.checkpw(old_password.encode(), user["password_hash"].encode()):
+        return json_error("Current password is incorrect", 401)
+    
+    # Update password
+    new_hash = bcrypt.hashpw(new_password.encode(), bcrypt.gensalt()).decode()
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
+        cursor.execute(
+            "UPDATE users SET password_hash = %s WHERE id = %s",
+            (new_hash, current_user["id"])
+        )
+        connection.commit()
+        return jsonify({"message": "Password changed successfully"})
+    except Error as e:
+        return json_error(f"Failed to change password: {str(e)}", 500)
+    finally:
+        if cursor: cursor.close()
+        if connection and connection.is_connected(): connection.close()
+
+def change_password(current_user):
+    """Change user password"""
+    data = request.get_json(silent=True) or {}
+    old_password = data.get("oldPassword")
+    new_password = data.get("newPassword")
+    confirm_password = data.get("confirmPassword")
+    
+    if not old_password or not new_password or not confirm_password:
+        return json_error("All password fields are required", 400)
+    
+    if new_password != confirm_password:
+        return json_error("New passwords do not match", 400)
+    
+    if len(new_password) < 8:
+        return json_error("Password must be at least 8 characters", 400)
+    
+    # Verify old password
+    user = get_user_by_id(current_user["id"])
+    if not user or not user.get("password_hash"):
+        return json_error("Cannot change password for Google-authenticated account", 400)
+    
+    if not bcrypt.checkpw(old_password.encode(), user["password_hash"].encode()):
+        return json_error("Current password is incorrect", 401)
+    
+    # Update password
+    new_hash = bcrypt.hashpw(new_password.encode(), bcrypt.gensalt()).decode()
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
+        cursor.execute(
+            "UPDATE users SET password_hash = %s WHERE id = %s",
+            (new_hash, current_user["id"])
+        )
+        connection.commit()
+        return jsonify({"message": "Password changed successfully"})
+    except Error as e:
+        return json_error(f"Failed to change password: {str(e)}", 500)
+    finally:
+        if cursor: cursor.close()
+        if connection and connection.is_connected(): connection.close()
+
+
+def delete_account(current_user):
+    """Permanently delete user account"""
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
+        
+        # Delete user - cascading will handle related tables (devices, invites, etc.)
+        cursor.execute("DELETE FROM users WHERE id = %s", (current_user["id"],))
+        connection.commit()
+        
+        return jsonify({"message": "Account deleted successfully"})
+    except Error as e:
+        return json_error(f"Failed to delete account: {str(e)}", 500)
+    finally:
+        if cursor: cursor.close()
+        if connection and connection.is_connected(): connection.close()
+
+def reset_all_data(current_user):
+    """Reset all user data (keep account, delete all rules and usage)"""
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
+        
+        # Get all device IDs for this user
+        cursor.execute("SELECT id FROM devices WHERE user_id = %s", (current_user["id"],))
+        device_ids = [row[0] for row in cursor.fetchall()]
+        
+        if device_ids:
+            # Delete usage data
+            cursor.execute("DELETE FROM app_usage WHERE device_id IN (%s)" % ','.join(['%s'] * len(device_ids)), device_ids)
+            cursor.execute("DELETE FROM site_usage WHERE device_id IN (%s)" % ','.join(['%s'] * len(device_ids)), device_ids)
+            cursor.execute("DELETE FROM focus_sessions WHERE device_id IN (%s)" % ','.join(['%s'] * len(device_ids)), device_ids)
+            cursor.execute("DELETE FROM website_rules WHERE device_id IN (%s)" % ','.join(['%s'] * len(device_ids)), device_ids)
+            cursor.execute("DELETE FROM website_category_rules WHERE device_id IN (%s)" % ','.join(['%s'] * len(device_ids)), device_ids)
+            
+            # Delete devices
+            cursor.execute("DELETE FROM devices WHERE user_id = %s", (current_user["id"],))
+        
+        connection.commit()
+        return jsonify({"message": "All data has been reset"})
+    except Error as e:
+        return json_error(f"Failed to reset data: {str(e)}", 500)
+    finally:
+        if cursor: cursor.close()
+        if connection and connection.is_connected(): connection.close()
 
 
 def forgot_password():

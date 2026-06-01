@@ -192,6 +192,17 @@ form.addEventListener("submit", async (event) => {
     return;
   }
 
+// ✅ Length validation
+if (deviceName.length < 6) {
+  setMessage("Device name must be at least 6 characters.");
+  return;
+}
+
+if (deviceName.length > 20) {
+  setMessage("Device name cannot exceed 20 characters.");
+  return;
+}
+
   const submitButton = document.getElementById("inviteBtn");
   submitButton.disabled = true;
   document.getElementById("btnText").textContent = "Sending...";

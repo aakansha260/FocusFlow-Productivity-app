@@ -6,6 +6,9 @@
 <title>Connect Device - Focus Flow</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600&family=Pacifico&display=swap" rel="stylesheet">
+<link
+  href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+  rel="stylesheet">
 <script src="https://unpkg.com/lucide@latest"></script>
 
 <style>
@@ -33,63 +36,99 @@ body {
 }
 
 .sidebar {
-  width: 240px;
+  width: 260px;
   min-height: 100vh;
-  padding: 40px 16px;
-  background: var(--sidebar-bg);
-  border-right: 1px solid rgba(110,198,255,0.15);
+  background-color: #FFFFFF;
+  border-right: 1px solid #E9ECEF;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  height: 100%;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
 }
 
-.logo {
-  font-family: 'Pacifico', cursive;
-  font-size: 30px;
-  margin-bottom: 50px;
-  background: linear-gradient(90deg, var(--primary), var(--sky-blue));
+.sidebar-logo {
+  padding: 1.75rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.sidebar-logo h1 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #6161ff, #8b8bff);
+  background-clip: text;
   -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: transparent;
+  letter-spacing: -0.3px;
+}
+
+.nav-menu {
+  flex: 1;
+  padding: 2rem 1rem 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
 .nav-item {
-  padding: 14px 22px;
-  margin: 6px 0;
+  padding: 0.7rem 1rem;
   border-radius: 12px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  color: var(--text-light);
-  cursor: pointer;
-  transition: all 0.25s ease;
+  gap: 12px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #4b5565;
+  transition: all 0.2s ease;
+  text-decoration: none;
 }
 
-.nav-item svg {
-  width: 15px;
-  height: 15px;
-  stroke: var(--text-light);
-  transition: 0.25s ease;
+.nav-item .material-symbols-outlined {
+  font-size: 1.35rem;
 }
 
 .nav-item:hover {
-  background: rgba(110,198,255,0.12);
-  color: var(--sky-blue);
-}
-
-.nav-item:hover svg {
-  stroke: var(--sky-blue);
+  background-color: #f5f3ff;
+  color: #6161ff;
 }
 
 .nav-item.active {
-  background: rgba(110,198,255,0.18);
-  color: var(--sky-blue);
+  background-color: #efeefc;
+  color: #6161ff;
   font-weight: 600;
 }
 
-.nav-item.active svg {
-  stroke: var(--sky-blue);
+.sidebar-footer {
+  padding: 1.5rem;
+  border-top: 1px solid #E9ECEF;
+  margin-top: auto;
+}
+
+.logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0.7rem 1rem;
+  border-radius: 12px;
+  color: #e26d6d;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.logout-btn:hover {
+  background-color: #fff0f0;
 }
 
 .main {
   flex: 1;
+  margin-left: 260px;
   padding: 80px 60px;
   display: flex;
   justify-content: center;
@@ -280,18 +319,18 @@ body {
   height: 15px;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 760px) {
   body {
     display: block;
   }
 
   .sidebar {
-    width: 100%;
-    min-height: auto;
-    padding: 20px 16px;
+    display: none;
   }
 
   .main {
+    margin-left: 0 !important;
+    width: 100%;
     padding: 28px 16px 40px;
   }
 
@@ -316,15 +355,39 @@ body {
 </head>
 
 <body>
-<div class="sidebar">
-  <div class="logo">Focus Flow</div>
-
-  <div class="nav-item"><i data-lucide="layout-dashboard"></i>Dashboard</div>
-  <div class="nav-item active"><i data-lucide="plus-circle"></i>Add Device</div>
-  <div class="nav-item"><i data-lucide="monitor"></i>Devices</div>
-  <a class="nav-item" href="/analytics"><i data-lucide="bar-chart-3"></i>Analytics</a>
-  <div class="nav-item"><i data-lucide="settings"></i>Settings</div>
-</div>
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h1>FocusFlow</h1>
+  </div>
+  <nav class="nav-menu">
+    <a class="nav-item" href="/dashboard">
+      <span class="material-symbols-outlined">dashboard</span>
+      <span>Dashboard</span>
+    </a>
+    <a class="nav-item" href="/focus">
+      <span class="material-symbols-outlined">target</span>
+      <span>Focus</span>
+    </a>
+    <a class="nav-item" href="/web-rules">
+      <span class="material-symbols-outlined">language</span>
+      <span>Web Rules</span>
+    </a>
+    <a class="nav-item" href="/analytics">
+      <span class="material-symbols-outlined">schedule</span>
+      <span>Usage</span>
+    </a>
+    <a class="nav-item" href="/settings">
+      <span class="material-symbols-outlined">settings</span>
+      <span>Settings</span>
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <a class="logout-btn" href="/">
+      <span class="material-symbols-outlined">logout</span>
+      <span>Log Out</span>
+    </a>
+  </div>
+</aside>
 
 <div class="main">
   <div class="card">

@@ -1,14 +1,21 @@
 <!DOCTYPE html>
 
-<html lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>FocusFlow - Focus Mode</title>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<script id="tailwind-config">tailwind.config = {
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>FocusFlow - Focus Mode</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@800&amp;display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">tailwind.config = {
             darkMode: "class",
             theme: {
                 extend: {
@@ -39,209 +46,354 @@
                 },
             },
         }</script>
-<style>
-    body {
-      min-height: max(884px, 100dvh);
-    }
-  </style>
+    <style>
+        body {
+            min-height: max(884px, 100dvh);
+        }
+
+        .sidebar {
+            width: 260px;
+            background-color: #FFFFFF;
+            border-right: 1px solid #E9ECEF;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 20;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+        }
+
+        .sidebar-logo {
+            padding: 1.75rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-bottom: 1px solid #f0f2f5;
+        }
+
+        .sidebar-logo h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #6161ff, #8b8bff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .nav-menu {
+            flex: 1;
+            padding: 2rem 1rem 1rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.7rem 1rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #4b5565;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .nav-item .material-symbols-outlined {
+            font-size: 1.35rem;
+        }
+
+        .nav-item:hover {
+            background-color: #f5f3ff;
+            color: #6161ff;
+        }
+
+        .nav-item.active {
+            background-color: #f8d4f9;
+            color: #6161ff;
+            font-weight: 600;
+        }
+
+        .sidebar-footer {
+            padding: 1.5rem;
+            border-top: 1px solid #E9ECEF;
+            margin-top: auto;
+        }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.7rem 1rem;
+            border-radius: 12px;
+            color: #e26d6d;
+            font-weight: 500;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .logout-btn:hover {
+            background-color: #fff0f0;
+        }
+
+        .main-content {
+            margin-left: 260px;
+            flex: 1;
+            width: calc(100% - 260px);
+        }
+
+        @media (max-width: 760px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+        }
+    </style>
 </head>
-<body class="dark:bg-slate-950 font-display text-text-dark dark:text-slate-100 min-h-screen flex flex-col md:flex-row bg-gradient-to-b from-[#F8F4F8] via-[#FCE5FC] to-[#FFD6FF]">
-<!-- Sidebar Navigation (Desktop) / Bottom Nav (Mobile handled via layout) -->
-<aside class="hidden md:flex flex-col w-64 dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 p-6 gap-8 bg-transparent">
-<div class="flex items-center gap-3 px-2">
-<div class="bg-mauve p-2 rounded-lg text-text-dark">
-<span class="material-symbols-outlined block">target</span>
-</div>
-<h1 class="text-xl font-bold tracking-tight">FocusFlow</h1>
-</div>
-<nav class="flex flex-col gap-2">
-<a class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/50 dark:hover:bg-slate-800 transition-colors text-text-light dark:text-slate-400" href="/dashboard">
-<span class="material-symbols-outlined">dashboard</span>
-<span class="font-medium">Dashboard</span>
-</a>
-<a class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/50 dark:hover:bg-slate-800 transition-colors text-text-light dark:text-slate-400" href="/add-device">
-<span class="material-symbols-outlined">laptop_mac</span>
-<span class="font-medium">Devices</span>
-</a>
-<a class="flex items-center gap-3 p-3 rounded-xl bg-mauve-gradient text-text-dark transition-colors shadow-md shadow-mauve/30" href="/focus">
-<span class="material-symbols-outlined">timer</span>
-<span class="font-medium">Focus Mode</span>
-</a>
-<a class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/50 dark:hover:bg-slate-800 transition-colors text-text-light dark:text-slate-400" href="/analytics">
-<span class="material-symbols-outlined">bar_chart</span>
-<span class="font-medium">Usage</span>
-</a>
-<a class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/50 dark:hover:bg-slate-800 transition-colors text-text-light dark:text-slate-400" href="/dashboard">
-<span class="material-symbols-outlined">description</span>
-<span class="font-medium">Reports</span>
-</a>
-<a class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/50 dark:hover:bg-slate-800 transition-colors text-text-light dark:text-slate-400" href="/settings">
-<span class="material-symbols-outlined">settings</span>
-<span class="font-medium">Settings</span>
-</a>
-</nav>
-</aside>
-<!-- Main Content Area -->
-<main class="flex-1 flex flex-col overflow-y-auto pb-24 md:pb-8">
-<!-- Top Bar -->
-<header class="flex items-center justify-between p-6 bg-white/40 dark:bg-slate-900/50 backdrop-blur-md sticky top-0 z-10 border-b border-white/20 dark:border-slate-800">
-<div class="flex items-center gap-4">
-<button class="md:hidden text-slate-600 dark:text-slate-400">
-<span class="material-symbols-outlined">menu</span>
-</button>
-<h2 class="text-xl font-bold">Focus Session</h2>
-</div>
-<div class="flex items-center gap-3 px-4 py-2 rounded-full dark:bg-slate-800 shadow-sm border border-mauve/30 bg-white/60"><p class="text-text-light dark:text-slate-300 text-sm font-medium">Today's Focus</p>
-<p class="text-2xl font-bold text-text-dark" id="todayFocusMinutesHeader">0 mins</p></div>
-</header>
-<div class="p-6 md:p-12 grid grid-cols-1 lg:grid-cols-12 gap-12 max-w-7xl mx-auto w-full">
-<!-- Center Focus Card -->
-<section class="lg:col-span-8 flex flex-col gap-8">
-<div class="bg-white/60 dark:bg-slate-900 rounded-lg p-8 shadow-md border border-white/40 dark:border-slate-800 flex flex-col items-center text-center shadow-mauve/10">
-<!-- Circular Timer UI -->
-<div class="relative flex items-center justify-center mb-8">
-<svg class="w-64 h-64 transform -rotate-90">
-<defs>
-<lineargradient id="purpleGradient" x1="0%" x2="100%" y1="0%" y2="100%"><stop offset="0%" stop-color="#E7C6FF"></stop><stop offset="100%" stop-color="#F3CEFF"></stop></lineargradient>
-</defs>
-<circle class="text-slate-100 dark:text-slate-800" cx="128" cy="128" fill="transparent" r="110" stroke="currentColor" stroke-width="8"></circle>
-<circle cx="128" cy="128" fill="transparent" r="110" stroke="url(#purpleGradient)" stroke-dasharray="691" stroke-dashoffset="172" stroke-linecap="round" stroke-width="8"></circle>
-</svg>
-<div class="absolute flex flex-col items-center">
-<span class="text-5xl font-bold tracking-tight" id="focusTimer">0m</span>
-<span class="text-text-light dark:text-slate-400 text-sm uppercase tracking-widest mt-1">Elapsed</span>
-</div>
-</div>
-<div class="flex flex-col gap-2 mb-8">
-<h3 class="text-lg font-semibold text-text-dark dark:text-slate-200 italic">"Deep work builds extraordinary results."</h3>
-<p class="text-text-light dark:text-slate-400">Session started at <span class="font-bold" id="focusStartTime">--:--</span></p>
-</div>
-<button class="hover:opacity-90 font-bold py-4 px-10 rounded-full transition-all flex items-center gap-2 shadow-lg shadow-mauve/40" style="background: linear-gradient(135deg, #E7C6FF, #F3CEFF); color: #4A4458;" id="focusToggleButton">
-<span class="material-symbols-outlined" id="focusToggleIcon">play_circle</span>
+
+<body
+    class="dark:bg-slate-950 font-display text-text-dark dark:text-slate-100 min-h-screen flex flex-col md:flex-row bg-gradient-to-b from-[#F8F4F8] via-[#FCE5FC] to-[#FFD6FF]">
+    <!-- Sidebar Navigation (Desktop) / Bottom Nav (Mobile handled via layout) -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <h1>FocusFlow</h1>
+        </div>
+        <nav class="nav-menu">
+            <a class="nav-item" href="/dashboard">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span>Dashboard</span>
+            </a>
+            <a class="nav-item active" href="/focus">
+                <span class="material-symbols-outlined">target</span>
+                <span>Focus</span>
+            </a>
+            <a class="nav-item" href="/web-rules">
+                <span class="material-symbols-outlined">language</span>
+                <span>Web Rules</span>
+            </a>
+            <a class="nav-item" href="/analytics">
+                <span class="material-symbols-outlined">schedule</span>
+                <span>Usage</span>
+            </a>
+            <a class="nav-item" href="/settings">
+                <span class="material-symbols-outlined">settings</span>
+                <span>Settings</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <a class="logout-btn" id="logoutButton" href="#">
+                <span class="material-symbols-outlined">logout</span>
+                <span>Log Out</span>
+            </a>
+        </div>
+    </aside>
+    <!-- Main Content Area -->
+    <main class="main-content flex flex-col overflow-y-auto pb-24 md:pb-8">
+        <!-- Top Bar -->
+        <header
+            class="flex items-center justify-between p-6 bg-white/40 dark:bg-slate-900/50 backdrop-blur-md sticky top-0 z-10 border-b border-white/20 dark:border-slate-800">
+            <div class="flex items-center gap-4">
+                <button class="md:hidden text-slate-600 dark:text-slate-400">
+                    <span class="material-symbols-outlined">menu</span>
+                </button>
+                <h2 class="text-xl font-bold">Focus Session</h2>
+            </div>
+            <div
+                class="flex items-center gap-3 px-4 py-2 rounded-full dark:bg-slate-800 shadow-sm border border-mauve/30 bg-white/60">
+                <p class="text-text-light dark:text-slate-300 text-sm font-medium">Today's Focus</p>
+                <p class="text-2xl font-bold text-text-dark" id="todayFocusMinutesHeader">0 mins</p>
+            </div>
+        </header>
+        <div class="p-6 md:p-12 grid grid-cols-1 lg:grid-cols-12 gap-12 max-w-7xl mx-auto w-full">
+            <!-- Center Focus Card -->
+            <section class="lg:col-span-8 flex flex-col gap-8">
+                <div
+                    class="bg-white/60 dark:bg-slate-900 rounded-lg p-8 shadow-md border border-white/40 dark:border-slate-800 flex flex-col items-center text-center shadow-mauve/10">
+                    <!-- Circular Timer UI -->
+                    <div class="relative flex items-center justify-center mb-8">
+                        <svg class="w-64 h-64 transform -rotate-90">
+                            <defs>
+                                <lineargradient id="purpleGradient" x1="0%" x2="100%" y1="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#E7C6FF"></stop>
+                                    <stop offset="100%" stop-color="#F3CEFF"></stop>
+                                </lineargradient>
+                            </defs>
+                            <circle class="text-slate-100 dark:text-slate-800" cx="128" cy="128" fill="transparent"
+                                r="110" stroke="currentColor" stroke-width="8"></circle>
+                            <circle cx="128" cy="128" fill="transparent" r="110" stroke="url(#purpleGradient)"
+                                stroke-dasharray="691" stroke-dashoffset="172" stroke-linecap="round" stroke-width="8">
+                            </circle>
+                        </svg>
+                        <div class="absolute flex flex-col items-center">
+                            <span class="text-5xl font-bold tracking-tight" id="focusTimer">0m</span>
+                            <span
+                                class="text-text-light dark:text-slate-400 text-sm uppercase tracking-widest mt-1">Elapsed</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-2 mb-8">
+                        <h3 class="text-lg font-semibold text-text-dark dark:text-slate-200 italic">"Deep work builds
+                            extraordinary results."</h3>
+                        <p class="text-text-light dark:text-slate-400">Session started at <span class="font-bold"
+                                id="focusStartTime">--:--</span></p>
+                    </div>
+                    <button
+                        class="hover:opacity-90 font-bold py-4 px-10 rounded-full transition-all flex items-center gap-2 shadow-lg shadow-mauve/40"
+                        style="background: linear-gradient(135deg, #E7C6FF, #F3CEFF); color: #4A4458;"
+                        id="focusToggleButton">
+                        <span class="material-symbols-outlined" id="focusToggleIcon">play_circle</span>
                         Start Focus Session
                     </button>
-</div>
-<!-- Focus Stats Row -->
-<div class="grid grid-cols-1 md:grid-cols-3 gap-6"><div class="bg-mauve-gradient p-6 rounded-xl shadow-lg shadow-mauve/20">
-<p class="text-text-dark/70 text-sm font-medium">Today's Focus</p>
-<p class="text-2xl font-bold text-text-dark" id="todayFocusMinutesCard">0 mins</p>
-</div>
-<div class="bg-mauve-gradient p-6 rounded-xl shadow-lg shadow-mauve/20">
-<p class="text-text-dark/70 text-sm font-medium">Average Daily</p>
-<p class="text-2xl font-bold text-text-dark" id="averageDailyMinutes">0 mins</p>
-</div>
-<div class="bg-mauve-gradient p-6 rounded-xl shadow-lg shadow-mauve/20">
-<p class="text-text-dark/70 text-sm font-medium">Weekly Total</p>
-<p class="text-2xl font-bold text-text-dark" id="weeklyTotalMinutes">0 mins</p>
-</div></div>
-<!-- History Table -->
-<div class="bg-white/60 dark:bg-slate-900 rounded-lg p-8 shadow-md border border-white/40 dark:border-slate-800 flex flex-col items-center text-center shadow-mauve/10">
-<div class="p-6 border-b border-accent-purple/30 dark:border-slate-800">
-<h3 class="text-lg font-bold">Focus History</h3>
-</div>
-<div class="overflow-x-auto">
-<table class="w-full text-left">
-<thead class="dark:bg-slate-800/50 text-text-light dark:text-slate-400 text-sm uppercase bg-thistle/40">
-<tr>
-<th class="px-6 py-4 font-semibold">Date</th>
-<th class="px-6 py-4 font-semibold">Time Range</th>
-<th class="px-6 py-4 font-semibold">Duration</th>
-<th class="px-6 py-4 font-semibold">Status</th>
-</tr>
-</thead>
-<tbody class="divide-y divide-accent-purple/20 dark:divide-slate-800" id="focusHistoryBody">
-<tr class="hover:bg-accent-purple/10 dark:hover:bg-slate-800/30">
-<td class="px-6 py-4 text-sm">Oct 24, 2023</td>
-<td class="px-6 py-4 text-sm text-text-light dark:text-slate-400">09:00 AM - Running</td>
-<td class="px-6 py-4 text-sm font-medium">23m 45s</td>
-<td class="px-6 py-4 text-sm">
-<span class="px-3 py-1 rounded-full bg-mauve/40 text-text-dark text-xs font-bold">Running</span>
-</td>
-</tr>
-<tr class="hover:bg-accent-purple/10 dark:hover:bg-slate-800/30">
-<td class="px-6 py-4 text-sm">Oct 23, 2023</td>
-<td class="px-6 py-4 text-sm text-text-light dark:text-slate-400">02:30 PM - 04:00 PM</td>
-<td class="px-6 py-4 text-sm font-medium">90m 00s</td>
-<td class="px-6 py-4 text-sm">
-<span class="px-3 py-1 rounded-full dark:bg-green-900/30 text-success-green dark:text-green-400 text-xs font-bold bg-success-green/10">Completed</span>
-</td>
-</tr>
-<tr class="hover:bg-accent-purple/10 dark:hover:bg-slate-800/30">
-<td class="px-6 py-4 text-sm">Oct 23, 2023</td>
-<td class="px-6 py-4 text-sm text-text-light dark:text-slate-400">10:00 AM - 11:15 AM</td>
-<td class="px-6 py-4 text-sm font-medium">75m 00s</td>
-<td class="px-6 py-4 text-sm">
-<span class="px-3 py-1 rounded-full dark:bg-green-900/30 text-success-green dark:text-green-400 text-xs font-bold bg-success-green/10">Completed</span>
-</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-</section>
-<!-- Right Sidebar / Tips -->
-<section class="lg:col-span-4 flex flex-col gap-12">
-<div class="bg-white/60 dark:bg-slate-900 rounded-lg p-8 shadow-md border border-white/40 dark:border-slate-800 flex flex-col items-center text-center shadow-mauve/10">
-<div class="flex items-center gap-2 mb-6">
-<span class="material-symbols-outlined text-primary">lightbulb</span>
-<h3 class="text-lg font-bold">Focus Tips</h3>
-</div>
-<ul class="flex flex-col gap-4">
-<li class="flex items-start gap-4 p-4 rounded-xl dark:bg-slate-800 bg-white/50">
-<span class="material-symbols-outlined text-primary mt-0.5">water_drop</span>
-<div>
-<p class="font-bold text-sm">Stay Hydrated</p>
-<p class="text-text-light dark:text-slate-400">Keep a glass of water nearby to maintain peak cognitive function.</p>
-</div>
-</li>
-<li class="flex items-start gap-4 p-4 rounded-xl dark:bg-slate-800 bg-white/50">
-<span class="material-symbols-outlined text-primary mt-0.5">notifications_off</span>
-<div>
-<p class="font-bold text-sm">Zero Distractions</p>
-<p class="text-text-light dark:text-slate-400">All system notifications are currently suppressed for you.</p>
-</div>
-</li>
-<li class="flex items-start gap-4 p-4 rounded-xl dark:bg-slate-800 bg-white/50">
-<span class="material-symbols-outlined text-primary mt-0.5">self_improvement</span>
-<div>
-<p class="font-bold text-sm">Take Micro-breaks</p>
-<p class="text-text-light dark:text-slate-400">Every 45 mins, look away from your screen for 2 minutes.</p>
-</div>
-</li>
-</ul>
-<div class="mt-8 rounded-xl overflow-hidden relative group">
-<img class="w-full h-32 object-cover opacity-80 group-hover:scale-110 transition-transform" data-alt="A clean, minimalist workspace with a laptop and coffee" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB7OVkjXZVGYRo7JwDOtMnNjil6ZKCF2HnTWzdHhbHbqzn8xPErx_V808TKymo9DMy6Fbg0HCDpFndDYMJhE_nYy51mG2UcnaxZn8ah_v_uPJ6oYRjun3Rh8Qib7lND2_czp0U793X3vcQ8NjzjhauD7L8UFTTZ45Rbm9F24Op19KfDMauDizv9b3Jjfcd9PZVpzdZ1ioIWlwKO5pa8_-5wpNtsrM9LEM9usqsiTILpdhyUPb2mDtntJ4zZdmcgLVRswfzHyQzkQH0"/>
-<div class="absolute inset-0 bg-primary/20 flex items-center justify-center">
-<span class="text-white text-xs font-bold bg-slate-900/60 px-3 py-1 rounded-full">Digital Focus Room</span>
-</div>
-</div>
-</div>
-</section>
-</div>
-</main>
-<!-- Mobile Navigation Bar -->
-<nav class="md:hidden fixed bottom-0 left-0 right-0 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex justify-around items-center px-4 py-3 z-50 bg-white/80 backdrop-blur-md">
-<a class="flex flex-col items-center text-text-light" href="/dashboard">
-<span class="material-symbols-outlined">dashboard</span>
-<span class="text-[10px] font-medium mt-1">Dashboard</span>
-</a>
-<a class="flex flex-col items-center text-text-light" href="/add-device">
-<span class="material-symbols-outlined">laptop_mac</span>
-<span class="text-[10px] font-medium mt-1">Devices</span>
-</a>
-<a class="flex flex-col items-center" href="/focus">
-<span class="material-symbols-outlined fill-[1] text-text-dark">timer</span>
-<span class="text-[10px] font-bold mt-1">Focus</span>
-</a>
-<a class="flex flex-col items-center text-text-light" href="/analytics">
-<span class="material-symbols-outlined">bar_chart</span>
-<span class="text-[10px] font-medium mt-1">Usage</span>
-</a>
-<a class="flex flex-col items-center text-text-light" href="/settings">
-<span class="material-symbols-outlined">settings</span>
-<span class="text-[10px] font-medium mt-1">Settings</span>
-</a>
-</nav>
+                </div>
+                <!-- Focus Stats Row -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-mauve-gradient p-6 rounded-xl shadow-lg shadow-mauve/20">
+                        <p class="text-text-dark/70 text-sm font-medium">Today's Focus</p>
+                        <p class="text-2xl font-bold text-text-dark" id="todayFocusMinutesCard">0 mins</p>
+                    </div>
+                    <div class="bg-mauve-gradient p-6 rounded-xl shadow-lg shadow-mauve/20">
+                        <p class="text-text-dark/70 text-sm font-medium">Average Daily</p>
+                        <p class="text-2xl font-bold text-text-dark" id="averageDailyMinutes">0 mins</p>
+                    </div>
+                    <div class="bg-mauve-gradient p-6 rounded-xl shadow-lg shadow-mauve/20">
+                        <p class="text-text-dark/70 text-sm font-medium">Weekly Total</p>
+                        <p class="text-2xl font-bold text-text-dark" id="weeklyTotalMinutes">0 mins</p>
+                    </div>
+                </div>
+                <!-- History Table -->
+                <div
+                    class="bg-white/60 dark:bg-slate-900 rounded-lg p-8 shadow-md border border-white/40 dark:border-slate-800 flex flex-col items-center text-center shadow-mauve/10">
+                    <div class="p-6 border-b border-accent-purple/30 dark:border-slate-800">
+                        <h3 class="text-lg font-bold">Focus History</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead
+                                class="dark:bg-slate-800/50 text-text-light dark:text-slate-400 text-sm uppercase bg-thistle/40">
+                                <tr>
+                                    <th class="px-6 py-4 font-semibold">Date</th>
+                                    <th class="px-6 py-4 font-semibold">Time Range</th>
+                                    <th class="px-6 py-4 font-semibold">Duration</th>
+                                    <th class="px-6 py-4 font-semibold">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-accent-purple/20 dark:divide-slate-800" id="focusHistoryBody">
+                                <tr class="hover:bg-accent-purple/10 dark:hover:bg-slate-800/30">
+                                    <td class="px-6 py-4 text-sm">Oct 24, 2023</td>
+                                    <td class="px-6 py-4 text-sm text-text-light dark:text-slate-400">09:00 AM - Running
+                                    </td>
+                                    <td class="px-6 py-4 text-sm font-medium">23m 45s</td>
+                                    <td class="px-6 py-4 text-sm">
+                                        <span
+                                            class="px-3 py-1 rounded-full bg-mauve/40 text-text-dark text-xs font-bold">Running</span>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-accent-purple/10 dark:hover:bg-slate-800/30">
+                                    <td class="px-6 py-4 text-sm">Oct 23, 2023</td>
+                                    <td class="px-6 py-4 text-sm text-text-light dark:text-slate-400">02:30 PM - 04:00
+                                        PM</td>
+                                    <td class="px-6 py-4 text-sm font-medium">90m 00s</td>
+                                    <td class="px-6 py-4 text-sm">
+                                        <span
+                                            class="px-3 py-1 rounded-full dark:bg-green-900/30 text-success-green dark:text-green-400 text-xs font-bold bg-success-green/10">Completed</span>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-accent-purple/10 dark:hover:bg-slate-800/30">
+                                    <td class="px-6 py-4 text-sm">Oct 23, 2023</td>
+                                    <td class="px-6 py-4 text-sm text-text-light dark:text-slate-400">10:00 AM - 11:15
+                                        AM</td>
+                                    <td class="px-6 py-4 text-sm font-medium">75m 00s</td>
+                                    <td class="px-6 py-4 text-sm">
+                                        <span
+                                            class="px-3 py-1 rounded-full dark:bg-green-900/30 text-success-green dark:text-green-400 text-xs font-bold bg-success-green/10">Completed</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            <!-- Right Sidebar / Tips -->
+            <section class="lg:col-span-4 flex flex-col gap-12">
+                <div
+                    class="bg-white/60 dark:bg-slate-900 rounded-lg p-8 shadow-md border border-white/40 dark:border-slate-800 flex flex-col items-center text-center shadow-mauve/10">
+                    <div class="flex items-center gap-2 mb-6">
+                        <span class="material-symbols-outlined text-primary">lightbulb</span>
+                        <h3 class="text-lg font-bold">Focus Tips</h3>
+                    </div>
+                    <ul class="flex flex-col gap-4">
+                        <li class="flex items-start gap-4 p-4 rounded-xl dark:bg-slate-800 bg-white/50">
+                            <span class="material-symbols-outlined text-primary mt-0.5">water_drop</span>
+                            <div>
+                                <p class="font-bold text-sm">Stay Hydrated</p>
+                                <p class="text-text-light dark:text-slate-400">Keep a glass of water nearby to maintain
+                                    peak cognitive function.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-4 p-4 rounded-xl dark:bg-slate-800 bg-white/50">
+                            <span class="material-symbols-outlined text-primary mt-0.5">notifications_off</span>
+                            <div>
+                                <p class="font-bold text-sm">Zero Distractions</p>
+                                <p class="text-text-light dark:text-slate-400">All system notifications are currently
+                                    suppressed for you.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-4 p-4 rounded-xl dark:bg-slate-800 bg-white/50">
+                            <span class="material-symbols-outlined text-primary mt-0.5">self_improvement</span>
+                            <div>
+                                <p class="font-bold text-sm">Take Micro-breaks</p>
+                                <p class="text-text-light dark:text-slate-400">Every 45 mins, look away from your screen
+                                    for 2 minutes.</p>
+                            </div>
+                        </li>
+                    </ul>
+                    <div class="mt-8 rounded-xl overflow-hidden relative group">
+                        <img class="w-full h-32 object-cover opacity-80 group-hover:scale-110 transition-transform"
+                            data-alt="A clean, minimalist workspace with a laptop and coffee"
+                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuB7OVkjXZVGYRo7JwDOtMnNjil6ZKCF2HnTWzdHhbHbqzn8xPErx_V808TKymo9DMy6Fbg0HCDpFndDYMJhE_nYy51mG2UcnaxZn8ah_v_uPJ6oYRjun3Rh8Qib7lND2_czp0U793X3vcQ8NjzjhauD7L8UFTTZ45Rbm9F24Op19KfDMauDizv9b3Jjfcd9PZVpzdZ1ioIWlwKO5pa8_-5wpNtsrM9LEM9usqsiTILpdhyUPb2mDtntJ4zZdmcgLVRswfzHyQzkQH0" />
+                        <div class="absolute inset-0 bg-primary/20 flex items-center justify-center">
+                            <span class="text-white text-xs font-bold bg-slate-900/60 px-3 py-1 rounded-full">Digital
+                                Focus Room</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+    <!-- Mobile Navigation Bar -->
+    <nav
+        class="md:hidden fixed bottom-0 left-0 right-0 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex justify-around items-center px-4 py-3 z-50 bg-white/80 backdrop-blur-md">
+        <a class="flex flex-col items-center text-text-light" href="/dashboard">
+            <span class="material-symbols-outlined">dashboard</span>
+            <span class="text-[10px] font-medium mt-1">Dashboard</span>
+        </a>
+        <a class="flex flex-col items-center text-text-light" href="/add-device">
+            <span class="material-symbols-outlined">laptop_mac</span>
+            <span class="text-[10px] font-medium mt-1">Devices</span>
+        </a>
+        <a class="flex flex-col items-center" href="/focus">
+            <span class="material-symbols-outlined fill-[1] text-text-dark">timer</span>
+            <span class="text-[10px] font-bold mt-1">Focus</span>
+        </a>
+        <a class="flex flex-col items-center text-text-light" href="/analytics">
+            <span class="material-symbols-outlined">bar_chart</span>
+            <span class="text-[10px] font-medium mt-1">Usage</span>
+        </a>
+        <a class="flex flex-col items-center text-text-light" href="/settings">
+            <span class="material-symbols-outlined">settings</span>
+            <span class="text-[10px] font-medium mt-1">Settings</span>
+        </a>
+    </nav>
 </body>
 <script src="/scripts/focusmode.js"></script>
+
 </html>
